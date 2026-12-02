@@ -104,6 +104,32 @@ The gas-price values were converted from the returned hexadecimal `effectiveGasP
 
 These are the transaction fees reported by Arbitrum One for the **16 identified posting transactions**, not a historical USD accounting figure, a full validator/AnyTrust cost statement, or the cost of SickB's self-operated Nitro, Reth, Lighthouse and hosting infrastructure. The successful receipts establish successful transactions and matching batch events, but do not independently prove the operator-reported total of **195,860 historical messages** or finalized L3 history.
 
+## Recovery accumulator continuity
+
+**December 2 follow-up:** the founder made a separate read-only `eth_getLogs` query against H#2 and compared the three indexed topics of every `SequencerBatchDelivered` event for batches #1511 through #1526. The deployed event schema identifies `topics[1]` as `batchSequenceNumber`, `topics[2]` as `beforeAcc`, and `topics[3]` as `afterAcc`.
+
+The operator-supplied result was:
+
+```json
+{
+  "events": 16,
+  "linksChecked": 15,
+  "mismatches": [],
+  "firstBeforeAcc": "0xfcb11a13fb05ac45b7dec7b90af034d9ddaceaee7ffce0e5afebb0e51d5b3a94",
+  "lastAfterAcc": "0x0ca7409df44801b63a678a785cca67107e9d52b7a27b5cf3070c66113c965f49"
+}
+```
+
+For each adjacent pair in the ordered recovery sequence, the operator checked:
+
+```text
+batch[i].afterAcc == batch[i + 1].beforeAcc
+```
+
+All **15 comparisons matched**; the output contains no mismatches. This is stronger than sequence-number continuity alone: the **16 recovery batch events form one uninterrupted accumulator chain** according to the founder's read-only query output. No write operations were required.
+
+**Limitations:** this comparison is internal to batches #1511 through #1526. It does not yet confirm that `beforeAcc` for batch #1511 equals `afterAcc` for the last pre-interruption batch **#1510**, nor does it decode the individual batch message ranges, reconstruct the reported 195,860 messages, prove historical L3 block-hash preservation, or confirm derivation/finalization on chain 5016. Public independent repeat execution is welcome.
+
 ## UpgradeExecutor recovery receipt, separately observed
 
 The founder also independently queried historical block **522,546,034** through the same H#2 Nitro RPC node, retrieving block hash `0x90846c3c8d9cdd99bbe0bee9cef4c98d2532e8ef7ac5c6332e0507ac0df66451`, timestamp **November 9, 2026, 02:37:23 UTC**, and identified this owner transaction:
@@ -121,10 +147,10 @@ The success receipt and data match the recorded temporary recovery configuration
 
 1. **Completed:** the founder queried all 16 individual receipts. Each has `status=0x1` and one matching SequencerInbox batch event. **Remaining:** preserve complete raw receipts, transaction calldata and senders, canonical block hashes, block timestamps and decoded batch event metadata.
 2. Query the corresponding blocks to attach **UTC timestamps** and confirm their canonical block hashes.
-3. Decode and reconcile the batch's **message ranges and before/after accumulator or sequence fields**, accounting for the deployed SequencerInbox ABI, empty batches and possible delayed messages. Sequence continuity alone does not prove full message coverage.
+3. **Completed for the recovery sequence:** all 15 adjacent accumulator links between batches #1511 and #1526 match. **Still required:** connect batch #1510's ending accumulator to #1511's starting accumulator and decode the recovered batches' complete message ranges, accounting for delayed messages and the deployed SequencerInbox ABI. Accumulator continuity alone does not prove full message coverage.
 4. Independently check batch **#1510** before the interruption and derivation/finalization results after batch **#1526** on the SickB L3.
 5. Retrieve and publish safe original and restored contract-state reads, plus sanitized historical block-hash test results, if available.
 
 Related: [engineering evidence index](INDEX.md), [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md), [remaining verification gaps](verification-gaps.md).
 
-**Status: 16 full transaction hashes and all 16 successful receipt statuses documented, with receipt-derived posting fees. Accumulator continuity, published message ranges and L3 derivation/finalization reconciliation remain in progress.**
+**Status: 16 full transaction hashes, 16 successful receipt checks, exact ETH posting fees and all 15 internal accumulator links documented. The #1510 boundary, complete message ranges and L3 derivation/finalization remain open.**
