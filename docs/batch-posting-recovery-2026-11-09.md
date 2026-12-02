@@ -73,15 +73,15 @@ At approximately **02:50 UTC**, batch **#1511** was submitted and confirmed. Fur
 | --- | ---: |
 | Recovered batch range | #1511 to #1526 |
 | Production recovery batches | 16 |
-| Historical message numbers covered | 111,118 to 306,977 |
-| Messages published | 195,860 |
+| Historical message numbers covered (original operator report) | 111,118 to 306,977 |
+| Messages published (original operator report) | 195,860 |
 | Parent chain | Arbitrum One, 42161 |
 | Batch publication | Successful |
 | Data availability | AnyTrust DAS certificates observed |
 | Historical block-hash spot checks | Matched |
 | SickB finalized head reported | Block 306,978 |
 
-The inclusive message-number range contains **195,860 messages** (`306977 - 111118 + 1`), consistent with the operator-recorded published-message count. This arithmetic check does not independently prove those messages were posted.
+**December 2 raw-archive correction:** the original report states **195,860 messages**, spanning inclusive indices **111,118 to 306,977**. The retrieved successful production transaction calldata instead declares contiguous `prevMessageCount`/`newMessageCount` boundaries of **[111118, 306979)**, a delta of **195,861**. Each of the 15 adjacent count boundaries matches, and the last possible zero-based message index is **306,978**. See the [reconciliation and 16-row ledger](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md). The original figure is preserved here as a historical operator observation, not silently substituted. The count mismatch is one, and fully reproducing L3 derivation remains a separate validation task.
 
 The **16 production batches** differ from the **175 rehearsal batches** because the fork and production environments used different batch construction and publication conditions. They are not interchangeable batch ledgers.
 
@@ -91,7 +91,7 @@ The recovered production batches were sent by SickB's actual batch poster, not t
 
 The recorded rehearsal demonstrated that a large historical backlog could be processed **without mismatches among the 306,227 compared block hashes**. The recorded production recovery demonstrated renewed parent-chain batch publication and AnyTrust certificate use, followed by progress of SickB's reported finalized head.
 
-The evidence presently provided here is **founder-operated engineering evidence**, not the full public transaction-level reconstruction. Specifically, it does not independently establish continuous batch sequence coverage, current contract settings, third-party security certification or protection against a repeat incident.
+The original account was **founder-operated engineering evidence**. A subsequent [December 2 review of the H#2 raw archive](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) establishes internal consistency across all 16 full transactions, successful receipts, parent block hashes, accumulator endpoints and decoded message-count arguments. This is not an independent second-node extraction, complete L3 derivation audit, verification of current contract settings, third-party security certification or protection against a repeat incident.
 
 ## The monitoring failure and the next obligation
 
@@ -123,7 +123,7 @@ The contract addresses, recovery block and results above are transcribed from th
 
 ### Evidence required to complete independent reconciliation
 
-1. **All 16 batch-delivery transaction hashes and successful receipt checks are now indexed** from the founder's Arbitrum One node in the [December 2 read-only evidence ledger](../evidence/arb-one-recovery-batch-events-2026-12-02.md). Receipt-derived parent-chain fees total **0.000120615507668 ETH**. All **15 adjacent accumulator links** among batches #1511 to #1526 matched in the founder's H#2 log comparison, and stored `inboxAccs(1510)` and `inboxAccs(1526)` exactly matched the recovered sequence's first `beforeAcc` and final `afterAcc`, respectively. Independently cross-check the source, identify batch #1510's receipt, confirm canonical block hashes/timestamps and decode SequencerInbox message boundaries before asserting complete onchain message coverage.
+1. **All 16 batch-delivery transaction hashes and successful receipt checks are now indexed** from the founder's Arbitrum One node in the [December 2 read-only evidence ledger](../evidence/arb-one-recovery-batch-events-2026-12-02.md). Receipt-derived parent-chain fees total **0.000120615507668 ETH**. All **15 adjacent accumulator links** among batches #1511 to #1526 matched in the founder's H#2 log comparison, and stored `inboxAccs(1510)` and `inboxAccs(1526)` exactly matched the recovered sequence's first `beforeAcc` and final `afterAcc`, respectively. The [raw-archive review](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) now checks the 16 receipt/block hashes and timestamps and decodes the 16 continuous message-count arguments. Independently cross-check via a second provider, identify batch #1510's receipt and verify L3 derivation before claiming full historical execution coverage.
 2. The full **UpgradeExecutor owner transaction hash and successful receipt were retrieved** using H#2 Nitro RPC and are recorded in that ledger. Independently decode the deployed ABI and confirm the original, temporary and restored contract configuration at appropriate historical block heights.
 3. Read-only **original, temporary and, if applicable, restored** SequencerInbox parameter snapshots, including the exact contract ABI used to decode the tuple.
 4. The last successful pre-interruption batch receipt and the first successful recovered batch receipt, with UTC block timestamps.
