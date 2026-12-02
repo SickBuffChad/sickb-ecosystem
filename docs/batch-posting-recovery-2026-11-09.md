@@ -123,8 +123,8 @@ The contract addresses, recovery block and results above are transcribed from th
 
 ### Evidence required to complete independent reconciliation
 
-1. **All 16 production batch-posting transaction hashes**, with block numbers, block hashes, receipt statuses, method signatures and decoded SequencerInbox events.
-2. The full **UpgradeExecutor owner transaction hash**, verified target and calldata, and its receipt in the reported Arbitrum One block.
+1. **All 16 batch-delivery transaction hashes are now indexed** from the founder's Arbitrum One node in the [December 2 read-only evidence ledger](../evidence/arb-one-recovery-batch-events-2026-12-02.md). Verify each individual receipt, canonical block hash, timestamp, method call and decoded SequencerInbox event before asserting complete onchain message coverage.
+2. The full **UpgradeExecutor owner transaction hash and successful receipt were retrieved** using H#2 Nitro RPC and are recorded in that ledger. Independently decode the deployed ABI and confirm the original, temporary and restored contract configuration at appropriate historical block heights.
 3. Read-only **original, temporary and, if applicable, restored** SequencerInbox parameter snapshots, including the exact contract ABI used to decode the tuple.
 4. The last successful pre-interruption batch receipt and the first successful recovered batch receipt, with UTC block timestamps.
 5. A reproducible ledger showing complete message and batch sequence coverage through #1526 and the L3 derivation/finalization progress to block 306,978.
