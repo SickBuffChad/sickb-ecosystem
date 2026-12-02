@@ -58,7 +58,7 @@ Suggested first seven sessions (order can change as evidence becomes available):
 | 3 | Contract existence | Two or three contract code hashes and chain IDs are recorded with commands |
 | 4 | Bridge receipts | Independently reread one deposit and one withdrawal pair from the published sample |
 | 5 | Vault trust boundaries | Publish a concise owner/device/operator/guardian/bot role matrix, backed by deployed interfaces |
-| 6 | Parent-chain settlement | Document the known batch poster reference and one dated public Arbitrum One posting transaction |
+| 6 | Parent-chain settlement | Independently verify the identified poster and SequencerInbox with at least one dated parent-chain receipt, then work toward gap-boundary evidence |
 | 7 | Evidence quality review | Check links, dates, changed statuses and unresolved claims; update the evidence backlog without hiding gaps |
 
 Do not mark an item verified until its source and execution result are captured. Do not use market capitalization as a proxy for capital invested, bridge collateral or protocol revenue.
