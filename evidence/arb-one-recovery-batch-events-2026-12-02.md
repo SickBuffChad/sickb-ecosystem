@@ -128,7 +128,32 @@ batch[i].afterAcc == batch[i + 1].beforeAcc
 
 All **15 comparisons matched**; the output contains no mismatches. This is stronger than sequence-number continuity alone: the **16 recovery batch events form one uninterrupted accumulator chain** according to the founder's read-only query output. No write operations were required.
 
-**Limitations:** this comparison is internal to batches #1511 through #1526. It does not yet confirm that `beforeAcc` for batch #1511 equals `afterAcc` for the last pre-interruption batch **#1510**, nor does it decode the individual batch message ranges, reconstruct the reported 195,860 messages, prove historical L3 block-hash preservation, or confirm derivation/finalization on chain 5016. Public independent repeat execution is welcome.
+**Limitations:** this comparison covers only internal recovered-batch links. A separate boundary check below now confirms the first `beforeAcc` against the stored `inboxAccs(1510)`. The combined checks do not decode message ranges, reconstruct the reported 195,860 messages, prove historical L3 block-hash preservation, or confirm derivation/finalization on chain 5016. Public independent repeat execution is welcome.
+
+## Boundary verification: #1510 to #1511
+
+**December 2 follow-up, read-only on founder-operated H#2 Nitro RPC.** The founder queried the deployed SequencerInbox's stored accumulator at index **1510**:
+
+```bash
+cast call \
+  0x7d3a5b12568dd638e339fadf38374bb67916ee41 \
+  "inboxAccs(uint256)(bytes32)" 1510 \
+  --rpc-url http://127.0.0.1:8547
+```
+
+The returned value was:
+
+```text
+0xfcb11a13fb05ac45b7dec7b90af034d9ddaceaee7ffce0e5afebb0e51d5b3a94
+```
+
+That is an **exact 32-byte match** with the indexed `beforeAcc` of recovered batch **#1511**, recorded above:
+
+```text
+inboxAccs(1510) == batch1511.beforeAcc
+```
+
+Together with the **15 of 15** adjacent recovered-batch accumulator comparisons, the supplied read-only results establish **16 matching accumulator links across the #1510 to #1526 boundary and recovered sequence**. The historic #1510 transaction, its inclusion date and receipt are still to be independently indexed. This check does not decode message counts or verify downstream L3 finalization.
 
 ## UpgradeExecutor recovery receipt, separately observed
 
@@ -147,10 +172,10 @@ The success receipt and data match the recorded temporary recovery configuration
 
 1. **Completed:** the founder queried all 16 individual receipts. Each has `status=0x1` and one matching SequencerInbox batch event. **Remaining:** preserve complete raw receipts, transaction calldata and senders, canonical block hashes, block timestamps and decoded batch event metadata.
 2. Query the corresponding blocks to attach **UTC timestamps** and confirm their canonical block hashes.
-3. **Completed for the recovery sequence:** all 15 adjacent accumulator links between batches #1511 and #1526 match. **Still required:** connect batch #1510's ending accumulator to #1511's starting accumulator and decode the recovered batches' complete message ranges, accounting for delayed messages and the deployed SequencerInbox ABI. Accumulator continuity alone does not prove full message coverage.
+3. **Completed:** all 15 adjacent accumulator links between batches #1511 and #1526 match, and `inboxAccs(1510)` matches the first recovered batch's `beforeAcc`. **Still required:** decode the recovered batches' complete message ranges, accounting for delayed messages and the deployed SequencerInbox ABI. Accumulator continuity alone does not prove full message coverage.
 4. Independently check batch **#1510** before the interruption and derivation/finalization results after batch **#1526** on the SickB L3.
 5. Retrieve and publish safe original and restored contract-state reads, plus sanitized historical block-hash test results, if available.
 
 Related: [engineering evidence index](INDEX.md), [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md), [remaining verification gaps](verification-gaps.md).
 
-**Status: 16 full transaction hashes, 16 successful receipt checks, exact ETH posting fees and all 15 internal accumulator links documented. The #1510 boundary, complete message ranges and L3 derivation/finalization remain open.**
+**Status: 16 full transaction hashes, 16 successful receipt checks, exact ETH posting fees, 15 internal accumulator links and the #1510 to #1511 boundary match documented. The complete message ranges, original #1510 receipt and L3 derivation/finalization remain open.**
