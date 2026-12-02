@@ -1,6 +1,6 @@
 # Engineering evidence index
 
-This is the entry point for reviewers who want transaction hashes, dates, contract addresses and the limits of what has been established. The public repository is an engineering portfolio, not a replacement for onchain verification or a completed independent security audit.
+This is the entry point for reviewers who want transaction hashes, dates, contract addresses and the limits of what has been established. For a practical read-only checklist and a sequence of small reproducible review tasks, use the [independent developer review guide](../docs/independent-review.md). The public repository is an engineering portfolio, not a replacement for onchain verification or a completed independent security audit.
 
 ## Evidence inventory
 
