@@ -206,4 +206,4 @@ The success receipt and data match the recorded temporary recovery configuration
 
 Related: [engineering evidence index](INDEX.md), [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md), [remaining verification gaps](verification-gaps.md).
 
-**Status: 16 full transaction hashes, 16 successful receipt checks, exact ETH posting fees, 15 internal accumulator links, and two matching stored-state endpoint checks documented. The complete message ranges, original #1510 receipt and L3 derivation/finalization remain open.**
+**Status: the [supplied raw-archive reconciliation](arb-one-recovery-archive-reconciliation-2026-12-02.md) now checks all 16 complete transactions/receipts/blocks, their UTC timestamps and 15 continuous declared message-count boundaries. The calldata delta is 195,861, correcting the earlier 195,860 historical report by one. Remaining tasks include external second-source confirmation, the original #1510 receipt and complete L3 derivation/finalization.**
