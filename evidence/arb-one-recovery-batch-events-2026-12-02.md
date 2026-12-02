@@ -4,7 +4,7 @@
 
 This document indexes exactly 16 `SequencerBatchDelivered`-topic log entries supplied from a **read-only query against the founder-operated Arbitrum One Nitro node on H#2**, listening on `http://127.0.0.1:8547`. The operator also checked `eth_chainId`, which returned chain ID **42161**.
 
-**Evidence class:** founder-executed local RPC query with exact public transaction and parent-chain block references. It is reproducible against Arbitrum One RPC nodes; the assistant did not independently execute the query against H#2 or check each transaction receipt. The full raw `eth_getLogs` JSON response has not yet been archived in this repository.
+**Evidence class:** founder-executed local RPC query with exact public transaction and parent-chain block references. It is reproducible against Arbitrum One RPC nodes; the assistant did not independently execute the query against H#2. The founder subsequently supplied the result of an individual receipt query for every indexed batch. The full raw `eth_getLogs` JSON response has not yet been archived in this repository.
 
 This evidence strengthens the [November 9 recovery engineering report](../docs/batch-posting-recovery-2026-11-09.md). It is not yet proof of the full 195,860-message recovery, continuous L3 derivation, historical block preservation or finalization.
 
@@ -69,7 +69,40 @@ The filter selects the 16 observed hexadecimal batch sequence numbers `0x05e7` t
 
 **Checked from the supplied log output:** exactly 16 entries, 16 unique transaction hashes, every integer batch number from **1511 to 1526** present once, and increasing parent-chain block numbers.
 
-These are **batch-delivery event locations**, not yet separately verified complete transaction receipts. The event topic and sequence are the evidence captured here; transaction `status`, `from`, `to`, `gasUsed`, `effectiveGasPrice`, timestamp, batch event data and message boundaries have not yet been individually checked in this evidence run.
+The subsequent **16 receipt checks** confirm transaction status and gas charges for each of these event references, as detailed below. Sender/recipient, timestamps, complete event data, historical block hashes and published message boundaries are still separate validation tasks.
+
+## Receipt status and gas-cost confirmation
+
+**December 2 follow-up: the founder executed `eth_getTransactionReceipt` for each of the 16 hashes above against the same H#2 Arbitrum One RPC.** The supplied command output contains one row per batch. All returned status `0x1` and each receipt contained exactly one matching `SequencerBatchDelivered` event emitted by the configured SequencerInbox.
+
+| Batch | Receipt status | Gas used (hex) | Effective gas price (wei) | Matching batch logs | Fee (wei) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1511 | `0x1` | 107575 | 70006000 | 1 | 7530895450000 |
+| 1512 | `0x1` | 107599 | 70004000 | 1 | 7532360396000 |
+| 1513 | `0x1` | 107599 | 70134000 | 1 | 7546348266000 |
+| 1514 | `0x1` | 107599 | 70118000 | 1 | 7544626682000 |
+| 1515 | `0x1` | 107599 | 70014000 | 1 | 7533436386000 |
+| 1516 | `0x1` | 107599 | 70000000 | 1 | 7531930000000 |
+| 1517 | `0x1` | 107599 | 70000000 | 1 | 7531930000000 |
+| 1518 | `0x1` | 107599 | 70026000 | 1 | 7534727574000 |
+| 1519 | `0x1` | 107599 | 70000000 | 1 | 7531930000000 |
+| 1520 | `0x1` | 107599 | 70068000 | 1 | 7539246732000 |
+| 1521 | `0x1` | 107599 | 70414000 | 1 | 7576475986000 |
+| 1522 | `0x1` | 107599 | 70114000 | 1 | 7544196286000 |
+| 1523 | `0x1` | 107599 | 70040000 | 1 | 7536233960000 |
+| 1524 | `0x1` | 107599 | 70016000 | 1 | 7533651584000 |
+| 1525 | `0x1` | 107599 | 70034000 | 1 | 7535588366000 |
+| 1526 | `0x1` | 107599 | 70000000 | 1 | 7531930000000 |
+| **Total** | **16 success** | **1721560** | | **16** | **120615507668000** |
+
+The gas-price values were converted from the returned hexadecimal `effectiveGasPrice` fields. Fees use integer arithmetic, `gasUsed * effectiveGasPrice`, on **each receipt** before summing:
+
+- **Total transaction gas used:** 1,721,560.
+- **Total fees paid by these 16 Arbitrum One transactions:** **0.000120615507668 ETH**, or **120,615,507,668,000 wei**.
+- **Average per recovery posting:** **0.00000753846922925 ETH**.
+- The source output confirms matching event count but does **not** include the complete raw receipt object or its other logs. Block hashes, UTC block timestamps and exact batch message boundaries remain separate checks.
+
+These are the transaction fees reported by Arbitrum One for the **16 identified posting transactions**, not a historical USD accounting figure, a full validator/AnyTrust cost statement, or the cost of SickB's self-operated Nitro, Reth, Lighthouse and hosting infrastructure. The successful receipts establish successful transactions and matching batch events, but do not independently prove the operator-reported total of **195,860 historical messages** or finalized L3 history.
 
 ## UpgradeExecutor recovery receipt, separately observed
 
@@ -86,7 +119,7 @@ The success receipt and data match the recorded temporary recovery configuration
 
 ## Next verification pass
 
-1. Use `eth_getTransactionReceipt` for each of the 16 hashes. Capture `status`, `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `logs` and decoded SequencerInbox events, plus the full input transaction and sender/recipient.
+1. **Completed:** the founder queried all 16 individual receipts. Each has `status=0x1` and one matching SequencerInbox batch event. **Remaining:** preserve complete raw receipts, transaction calldata and senders, canonical block hashes, block timestamps and decoded batch event metadata.
 2. Query the corresponding blocks to attach **UTC timestamps** and confirm their canonical block hashes.
 3. Decode and reconcile the batch's **message ranges and before/after accumulator or sequence fields**, accounting for the deployed SequencerInbox ABI, empty batches and possible delayed messages. Sequence continuity alone does not prove full message coverage.
 4. Independently check batch **#1510** before the interruption and derivation/finalization results after batch **#1526** on the SickB L3.
@@ -94,4 +127,4 @@ The success receipt and data match the recorded temporary recovery configuration
 
 Related: [engineering evidence index](INDEX.md), [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md), [remaining verification gaps](verification-gaps.md).
 
-**Status: 16 public batch transaction hashes indexed. Individual production receipt and message-range reconciliation is still in progress.**
+**Status: 16 full transaction hashes and all 16 successful receipt statuses documented, with receipt-derived posting fees. Accumulator continuity, published message ranges and L3 derivation/finalization reconciliation remain in progress.**
