@@ -16,7 +16,7 @@ Project lead: **Joshua Spoehr, Owner and Founder of SickB Digital LLC, Systems A
 | 4. Verifiable engineering evidence | [Evidence index](evidence/INDEX.md) | Genesis receipt, matched L1/L3 transfers, mobile debugging, proof gaps and reserve-reconciliation method |
 | 5. Roadmap and collaboration | [Current priorities and collaboration](docs/collaboration.md) | Existing milestones, integration opportunities, technical review and mentorship objectives |
 
-A developer unfamiliar with SickB should start with the chain ID and RPC in the [developer guide](docs/developer-start.md), inspect a transaction in the [evidence index](evidence/INDEX.md), and then follow the contract-specific architecture references.
+A developer unfamiliar with SickB can follow the [independent developer review guide](docs/independent-review.md), which starts with chain identity and read-only transactions, identifies trust boundaries, and links each outstanding proof requirement to the existing evidence backlog.
 
 ## What exists today
 
