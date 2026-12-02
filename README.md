@@ -16,7 +16,7 @@ Project lead: **Joshua Spoehr, Owner and Founder of SickB Digital LLC, Systems A
 | 4. Verifiable engineering evidence | [Evidence index](evidence/INDEX.md) | Genesis receipt, matched L1/L3 transfers, mobile debugging, proof gaps and reserve-reconciliation method |
 | 5. Roadmap and collaboration | [Current priorities and collaboration](docs/collaboration.md) | Existing milestones, integration opportunities, technical review and mentorship objectives |
 
-A developer unfamiliar with SickB should start with the chain ID and RPC in the [developer guide](docs/developer-start.md), inspect a transaction in the [evidence index](evidence/INDEX.md), and then follow the contract-specific architecture references.
+A developer unfamiliar with SickB can follow the [independent developer review guide](docs/independent-review.md), which starts with chain identity and read-only transactions, identifies trust boundaries, and links each outstanding proof requirement to the existing evidence backlog.
 
 ## What exists today
 
@@ -72,6 +72,7 @@ Read the [founding history](docs/history.md), the [original-record provenance re
 - [Baht Bus architecture](docs/baht-bus-bridge.md) covers both directions, verification roles, gas sponsorship, the L3 atomicity boundary and the Ethereum lockbox.
 - [November 25 cross-chain transaction evidence](evidence/bridge-matched-transfers-2026-11-25.md) records ten selected exact-ID matches and two later mobile follow-ups, with source and destination transaction hashes and UTC block timestamps. The first ten had a 45-second median inclusion-to-inclusion time. This is a test sample, not a performance guarantee.
 - [MetaMask Mobile relay recovery](docs/metamask-mobile-relay-recovery.md) documents the controlled communication failure reproduction and a verified Android background-network workaround on one physical device. The bridge continued to work as designed; no SickB production changes were necessary for the successful post-workaround tests.
+- [55 Days Behind: batch-posting recovery](docs/batch-posting-recovery-2026-11-09.md) describes the unnoticed September to November parent-chain posting interruption, local-fork rehearsal, reported production catch-up and the transaction-level proof still needed to independently verify the recovery.
 - [Genesis block 10](evidence/genesis-block-10.md) preserves the immutable dedication and transaction fields.
 - [Collateral reconciliation procedure](evidence/reconciliation-method.md) explains how to compare Ethereum lockbox balances with SickB wrapped supply and in-flight transactions without inventing a reserve total.
 - [Outstanding verification gaps](evidence/verification-gaps.md) identifies still-missing parent-chain recovery receipts, full-history matching, token burn/refund proof bundles, audited-style backing data and broader testing.
