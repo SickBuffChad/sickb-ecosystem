@@ -2,7 +2,7 @@
 
 **Incident recorded by the founder; evidence inventory updated December 2, 2026.**
 
-This account describes an operational failure in the **SickB Chain batch poster on Arbitrum One**, the response by Joshua Spoehr, and the public transaction records available to examine. It separates founder testimony, a dated explorer screenshot and the work needed to independently reconstruct every batch.
+This record focuses on the founder-identified Arbitrum One posting address, the December 2 explorer activity/cost snapshot and the public receipt-verification path. The detailed [November 9 recovery engineering report](../docs/batch-posting-recovery-2026-11-09.md) now documents the operator-reported rehearsal, timing-bound change and production catch-up.
 
 ## What happened
 
@@ -12,7 +12,7 @@ An archived founder announcement dated **November 8, 2026** reports that the ent
 
 The incident concerns **parent-chain batch publication**. It must not be described simply as 55 days of SickB L3 block-production downtime, nor as an incident with no security or settlement implications. L3 execution, data availability, parent-chain publication and parent-chain finality are distinct states. A complete technical incident report should establish each independently.
 
-The immediate failure was an extended, unnoticed absence of posting. The precise software root cause, last pre-incident batch, first recovered batch, changes made during repair, and automatic alerting status have not yet been published in a sanitized, reproducible incident timeline. They should not be guessed from the graph.
+The [operator recovery report](../docs/batch-posting-recovery-2026-11-09.md) identifies last published batch **#1510**, first resumed batch **#1511**, a temporary SequencerInbox timing-bound change, and production recovery through **#1526**. Its underlying transaction hashes, original/restored state reads, complete batch continuity, initial root cause and any production monitoring deployment still require public reproduction. Those details cannot be inferred from the Arbiscan activity graph.
 
 ## Public Arbitrum One references
 
@@ -68,6 +68,6 @@ A useful machine-readable result would contain `parent_chain_id`, `poster_addres
 - A sanitized account of the actual failed component, repair and recurrence monitoring.
 - A separate, dated cost ledger for rented infrastructure and chain-specific gas charges if the project publishes an overall operating-cost comparison.
 
-Until those are independently indexed, the 55-day incident and full-backlog recovery remain founder-reported, supported by the dated project record and an address-level explorer snapshot. This is an evidence collection task, not a request to modify the batch poster or any live chain configuration.
+Until those are independently indexed, the 55-day incident and full-backlog recovery remain founder-reported, supported by the operator's [detailed recovery report](../docs/batch-posting-recovery-2026-11-09.md), the dated project record and an address-level explorer snapshot. This is an evidence collection task, not a request to modify the batch poster or any live chain configuration.
 
 Related material: [SickB architecture](../docs/architecture-products.md), [developer review guide](../docs/independent-review.md), [engineering evidence index](INDEX.md), and [outstanding evidence backlog](verification-gaps.md).
