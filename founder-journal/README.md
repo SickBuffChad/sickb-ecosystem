@@ -1,0 +1,11 @@
+# SickB Founder Journal
+
+First-person development accounts, reflections and historical recollections from Chad, founder of SickB. Entries preserve the author's voice and the context of their writing. They are historical primary-source accounts, not independent audits, formal specifications or release commitments.
+
+For technical documentation and verifiable records, see the [repository overview](../README.md) and [evidence index](../evidence/INDEX.md).
+
+## Entries (newest first)
+
+| Date | Entry | Subject |
+| --- | --- | --- |
+| 2026-12-02 | [Herding Water Buffalo: A Day in the Life of SickB Chad](2026-12-02-herding-water-buffalo.md) | ChadBot administration, engineering evidence, roadmap and the whitepaper rewrite |
