@@ -1,46 +1,87 @@
-# Existing priorities and collaboration
+# Engineering roadmap and collaboration
 
-SickB Digital LLC submitted an application to the Arbitrum Foundation ARB02 Mentorship Program in November 2026, according to the founder. The application included this public repository. Submission is not an acceptance decision.
+**Planning baseline: December 2, 2026**  
+**SickB Digital LLC | SickB Chain (5016) | Arbitrum Orbit AnyTrust L3**
 
-The project seeks collaboration, adoption, experienced technical and commercial guidance, and an operating model that can support the chain and its applications for the long term. Financial support would be welcome, but it is not the primary motivation for seeking mentorship.
+SickB Chain and its applications are operating products, not a proposed chain launch. The immediate engineering objective is to make those systems **reliable, independently inspectable, safe to maintain, and sustainable to operate** before adding nonessential features.
 
-## Current focus
+This is the project's current founder-directed **engineering priority order**, not a public promise of release dates, a claim of completed auditing, or authorization to alter production systems. Changes to live infrastructure, smart contracts, bots, governance authorities, wallet permissions and customer-facing releases require explicit founder approval and separate testing.
 
-These items are already part of the project's documented work. They do not add new products or expand the technical roadmap.
+## What is already running or documented
 
-| Area | Present position | Near-term work already identified |
+| Area | Current baseline | Important limitation |
 | --- | --- | --- |
-| Consumer onboarding | Live Social website, bridge, Vault workflows and Android internal testing | Improve reliability and complete broader internal device testing before general distribution |
-| Bridge evidence | Sampled exact-ID mainnet receipts published | Complete historical matching and dated collateral/fee reconciliation |
-| Infrastructure operations | Self-operated nodes, sequencer and recovery experience | Document parent-chain batch-posting evidence and strengthen operational review |
-| Security | Contract-level checks and founder mainnet tests documented | Broader independent security review and transparent permission documentation |
-| Ecosystem collaboration | Orbit L3, DeFi interfaces, community tools and public portfolio | Connect with developers and partners on integration, user adoption and useful technical contributions |
-| Governance | Framework under development | Continue existing work toward community stewardship without representing future multisig custody as live |
+| Network | Live SickB Arbitrum Orbit AnyTrust L3, chain ID 5016, parented to Arbitrum One 42161 | Founder-operated sequencer and AnyTrust assumptions remain part of the trust model |
+| Infrastructure | Self-operated Ethereum execution/consensus, Arbitrum One Nitro, SickB L3 and AnyTrust services | Operating infrastructure does not imply high availability or independent fault tolerance |
+| Assets and applications | Mainnet Baht Bus routes for SICKB, WETH and USDC; DEX, SickPad, Vault and Social | Working routes and founder tests do not establish full historical reconciliation or security certification |
+| Product Zero | Android app in Google Play internal testing | General Play production release and broad device compatibility are not established |
+| ChadBot and trading bots | Existing bot and AI integrations are in use, with operational status varying by component | Each integration and trade-reporting result still needs its own evidence |
+| Public engineering record | [PR #5](https://github.com/SickBuffChad/sickb-ecosystem/pull/5) merged with a read-only Arbitrum One recovery receipt and calldata reconciliation | Independent second-source checking and full L3 rederivation remain outstanding |
 
-No new release commitments, milestones or feature expansions are made by this document.
+### Completed evidence milestone: 55-day batch backlog recovery
 
-## Earlier founder-led ecosystem vision
+The [November 9 incident report](batch-posting-recovery-2026-11-09.md) and [archive reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) now document **16 successful Arbitrum One batch transactions** covering batches **#1511 to #1526**, included over **7 minutes, 30 seconds**. The recovered calls declare continuous message-count boundaries from **111,118 to 306,979 exclusive**, or **195,861** messages. The review recorded **17 matching accumulator equality checks**, including both stored endpoints.
 
-Founder and community records from 2025 include ideas for a Sick Buffalo DAO, project-specific subDAOs, community-operated nodes and validator participation, entertainment, RWA integration, and a future Sick Buffalo Bar. These discussions preceded the current deployed product portfolio and are recorded in the [founding history](history.md) and [historical provenance register](../evidence/historical-provenance.md).
+This milestone closes the task of publishing the founder-supplied **transaction-level recovery record**. It does **not** close the incident's original September root-cause investigation, prove all historical L3 block hashes independently, establish a production watchdog, or constitute a third-party security audit.
 
-These are long-term ambitions, not additional commitments in the ARB02 documentation effort. The priorities in the table above remain unchanged.
+The 195,861 result corrects an earlier founder report of 195,860 by one message. Both figures remain attributed and reconciled rather than silently rewritten.
 
-## Suitable collaboration paths
+## Active engineering priorities
 
-External developers can review the [architecture](architecture-products.md), reproduce [published receipts](../evidence/INDEX.md), check [network compatibility](developer-start.md), investigate non-sensitive [MetaMask transport findings](metamask-mobile-relay-recovery.md), and suggest bounded integrations or documentation corrections.
+Status terms are deliberately narrow: **Documented** means a bounded evidence record is published; **Active** means work is underway or previously requested, not that a release is complete; **Open** means a known verification or implementation gap. An item becomes complete only with reproducible evidence and the required founder review.
 
-Reviewers can point out mistakes without needing privileged access. Where a task depends on private source, contracts, infrastructure or credentials, access must be separately authorized and scoped. This public repository does not grant access to those systems.
+| Priority | Workstream | Current state | Next bounded deliverable | Completion gate |
+| --- | --- | --- | --- | --- |
+| **P0** | Parent-chain posting reliability and incident prevention | **Recovery documented; monitoring not verified as deployed** | Read-only batch-poster health specification with backlog depth, oldest unpublished message age, parent inclusion lag, AnyTrust availability, RPC failure state and alert routing; separately establish September interruption cause | Dated monitoring configuration review, simulated stall detection, alert-delivery proof, on-call/runbook owner and recovery procedure; no production changes without approval |
+| **P0** | Baht Bus bridge integrity and backing | **Mainnet working; sampled matched transfers documented** | Complete historical transfer-ID match across supported routes; dated SICKB, WETH and USDC lockbox versus wrapped-supply reconciliation including in-flight transfers and fees | All eras covered or gaps itemized; both chain block hashes, raw query methods, effective fee readings and exceptions published |
+| **P0** | Vault trust boundaries and security review | **Mainnet contract system and founder-tested passkey actions; independent review open** | Chain-qualified deployment/role matrix for owner, device, factory, executor, relayer, guardian and bot authority; reproduce security tests without privileged changes | Scope, test evidence, identified risks, mitigations and founder sign-off documented before expanding supported actions |
+| **P1** | Product Zero and mobile reliability | **Android internal testing; device coverage and wallet handoff issues remain** | Release-readiness matrix for sign-in, passkeys, Vault send/swap, bridge in both directions, Social and app lifecycle behavior across real devices | Repeatable test journeys, exact versions/devices, known defects and rollback/support decision recorded before public distribution |
+| **P1** | Production bot telemetry and activity reporting | **DCA/MM operation reported; historical trade reporting has required repair** | Reconcile bot buy/sell totals and realized/unrealized reporting against Vault balances, actual transaction receipts and the trade ledger, without counting wallet holdings as bot inventory | Accurate compact mobile/desktop activity views, no misleading performance claims, observed versus derived numbers labeled and verified before new bot strategies |
+| **P1** | Independent reviewer and integration readiness | **Developer documentation and recovery receipt archive published** | Second-source parent-chain verification, last pre-gap batch #1510 receipt, original/restored SequencerInbox timing reads, contract-code/role references and independently repeatable bridge samples | Each review claim has timestamp, chain, block hash, exact call, outcome and limitations; external feedback triaged |
+| **P2** | ChadBot service and knowledge evidence | **Live product capabilities described; integration-by-integration verification incomplete** | Inventory active read-only data connections, memory provenance and service health; separate implemented, tested and aspirational capabilities | Dated test results and bounded, public-safe capability description; no promises of autonomous operational authority |
+| **P2** | Governance and long-term operations | **Governance framework under development; stewardship not transferred** | Document current operator cost categories, authority boundaries, decision rights, possible shared funding and draft community decision process | A reviewable proposal and actual vote or authorized decision before changing keys, contracts, custody or funding commitments |
+| **P3** | Historical token, migration and sale evidence | **Founder archive and selected transaction references exist** | Reconstruct complete 2025 migration, Ethereum burn and sale-refund ledgers with chain-qualified transaction references | Do not present full burns, refund completeness or migration totals as verified until comprehensive ledgers reconcile |
 
-Useful contributions include a reproducible issue report with chain ID, exact transaction or event reference, expected and observed behavior, device/version when relevant, and a clear distinction between reproduced results and speculation. Do not include private keys, session tokens, secret RPC endpoints, private server logs or another user's personal information.
+Work remains **reliability first**. Additional bot strategies, consumer features, entertainment ideas and new partnerships must not displace unresolved posting surveillance, bridge accounting, Vault trust review or Product Zero release gates.
 
-## Technical heritage and acknowledgements
+## Working sequence and decision gates
 
-Ethereum's contracts and settlement infrastructure, Arbitrum One's parent-chain services and the Arbitrum Orbit/Nitro technology created the foundation on which SickB Chain was built. The work of Offchain Labs and the broader open-source community deserves explicit recognition.
+These are planning windows, not promised launch dates. Dependencies may move work between windows.
 
-SickB's contribution is its own integration, operations, bridge, consumer tools and the engineering lessons from real failures. That contribution should be evaluated on evidence and maintained functionality rather than token market capitalization.
+| Window | Intended engineering emphasis | Decision or evidence gate |
+| --- | --- | --- |
+| **December 2026** | Stabilize Product Zero and mobile handoff behavior; establish a credible publication-stall watchdog review; advance three-asset bridge accounting; package independent recovery checks | Avoid claiming production monitoring, broad mobile compatibility or audited backing until the underlying tests exist |
+| **January to February 2027** | Address outstanding Product Zero acceptance criteria, Vault trust documentation, bot reporting accuracy, developer integration readiness, and governance/cost/authority preparation | Review residual production risk and what operating obligations a community or partner could realistically assume |
+| **March to April 2027: founder planning decision window** | Bring forward a documented long-term funding and stewardship decision, potentially including a first community governance proposal | Continue founder funding, transfer *specified* obligations under authorized governance, or plan an orderly reduction of operations according to the actual decision. No transfer or shutdown is being announced by listing this gate |
 
-## Contact and review
+The founder's application to the **Arbitrum Foundation ARB02 Mentorship Program** was submitted in November 2026 with this public repository as supporting context. **No acceptance or external commitment is assumed.** Mentorship and partner discussions can inform the priorities above but do not replace engineering evidence or the sustainability decision.
 
-Start with this [repository's README](../README.md) and [evidence index](../evidence/INDEX.md). For collaborative work, open a focused GitHub issue if issue submissions are available or use the project's confirmed public contact channels at [sickb.io](https://sickb.io). A public repository does not imply that production code is released under an open-source license.
+## What counts as complete
 
-The foundation mentorship application has been submitted, but SickB's participation, eligibility outcome and external partnerships should not be presented as approved until independently confirmed.
+A roadmap item should move from **Open** or **Active** to **Documented / verified within scope** only when its record includes:
+
+1. A dated observation, named environment and chain ID, including block number and hash for onchain evidence.
+2. The exact read-only commands, transaction IDs, deployed contract interfaces, device/build versions or reproducible test procedure needed for the claim.
+3. Expected versus observed results, remaining defects and explicit limitations.
+4. Independent reviewer evidence where independent verification is claimed; founder-run tests must be labeled as founder-run.
+5. Founder approval for deployments, user-facing release transitions, signing authority, custody, governance or production configuration changes.
+
+Evidence review never implies permission to restart servers, submit transactions or access private repositories. The [verification-gap register](../evidence/verification-gaps.md) is the detailed proof backlog and should stay synchronized with this roadmap.
+
+## Collaboration opportunities
+
+Outside developers can review the [network and deployed products](architecture-products.md), independently repeat [read-only RPC checks](developer-start.md), assess [published bridge transfers](../evidence/bridge-matched-transfers-2026-11-25.md), check the [batch recovery archive](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md), inspect [Vault authorization boundaries](architecture-products.md#bridge-and-vault-trust-boundaries), and submit bounded findings against the [independent reviewer guide](independent-review.md).
+
+A useful report includes a chain ID, transaction or event reference, UTC block timestamp, command or device version, expected/observed outcome and distinction between reproduced evidence and speculation. Do not publish private keys, credentials, privileged server configuration, session tokens, private user records or another user's wallet-linked personal data.
+
+The public repo is a technical reference and invitation to scrutiny, not a grant of privileged access or a statement that all production source is publicly licensed.
+
+## Longer-term vision, not current commitments
+
+The historical founding record includes discussions of a Sick Buffalo DAO, project-specific subDAOs, community-operated infrastructure, entertainment, real-world assets and a future Sick Buffalo Bar. These remain [historical ambitions](history.md), not active releases or delivery commitments created by this roadmap.
+
+## Technical heritage and contact
+
+Ethereum, Arbitrum One, Arbitrum Orbit/Nitro, Offchain Labs and the wider open-source engineering community provided the core technology SickB builds upon. SickB's own contribution lies in its integration, operations, bridge, applications, incident recovery and maintenance of a working network.
+
+Start with the [README](../README.md), the [evidence index](../evidence/INDEX.md) and [independent review guide](independent-review.md). Use focused public GitHub issues or the project's confirmed public contact channels at [sickb.io](https://sickb.io). The submitted mentorship application should not be represented as accepted until confirmed.
