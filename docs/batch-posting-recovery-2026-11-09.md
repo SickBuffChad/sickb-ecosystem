@@ -1,150 +1,190 @@
-# 55 Days Behind: How SickB Chain Recovered Its Arbitrum One Batch Backlog
+# 55 Days Behind: Recovering SickB Chain's Arbitrum One Batch Backlog
 
 **Engineering incident report | November 9, 2026**  
+**Evidence updated December 2, 2026**  
 **SickB Chain | Arbitrum Orbit AnyTrust L3 | Chain ID 5016**
 
-This report presents the founder's November 2026 rehearsal and production recovery observations. The technical failure mode is consistent with Arbitrum Nitro's documented timing-bound behavior. A complete public, independently reproduced transaction ledger remains outstanding.
+## The chain continued running. Parent-chain publication did not.
 
-## The chain was running. Parent-chain posting was not.
+On September 14, 2026, SickB Chain stopped successfully publishing batches to Arbitrum One.
 
-On September 14, 2026, SickB Chain's batch poster stopped successfully publishing new batches to its parent chain, Arbitrum One.
+The sequencer continued producing blocks and processing transactions. Wallets and applications could continue interacting with the L3. However, the parent-chain publication record stopped advancing. The batch counter was reported at 1,511, meaning **batch #1510 was the last batch published**. The operator placed that last publication at approximately **September 14, 18:41 UTC**. Its original transaction receipt has not yet been included in the evidence package.
 
-The sequencer continued executing transactions and producing SickB blocks. Wallets and applications could continue interacting with the L3, but its parent-chain publication record stopped advancing.
+For approximately 55 days, SickB's unpublished execution history accumulated. The interruption was not detected and escalated when it began.
 
-The last recorded published batch was **#1510**, at approximately **September 14, 2026, 18:41 UTC**. For roughly **55 days**, the difference between locally sequenced L3 history and published Arbitrum One history grew. The absence of posting **was not detected and escalated when it began**.
+The incident demonstrated a critical operational distinction:
 
-A blockchain producing blocks is not necessarily publishing those blocks to its parent chain. Execution, AnyTrust data availability, posting and finalization are separate conditions, with distinct risks and monitoring requirements.
+**A functioning sequencer does not guarantee that its transaction history is being published to its parent chain.**
 
-## Understanding the failure
+Execution, AnyTrust data availability, batch publication and L3 finalization are distinct parts of the system.
 
-SickB operates its own Arbitrum Nitro sequencer and AnyTrust data availability infrastructure. Its batch poster submits ordered L3 messages to the **SequencerInbox on Arbitrum One (chain 42161)**.
+## What prevented recovery
 
-Production logs repeatedly reported:
+When the backlog was investigated, Nitro repeatedly rejected attempts to publish the historical batches:
 
 ```text
 batch is within reorg resistance margin from layer 1 minimum block or timestamp bounds
 ```
 
-The oldest unposted messages had fallen outside the parent-chain timing window. Nitro's reorg-resistance guard prevented a batch from being posted near or beyond those bounds. This mechanism is described in [Arbitrum's sequencer-outage guidance](https://docs.arbitrum.io/launch-arbitrum-chain/chain-config/sequencer/sequencer-outages) and [sequencer timing documentation](https://developer.arbitrum.io/launch-arbitrum-chain/chain-config/sequencer/sequencer-timing-adjustments).
+The messages had aged beyond the SequencerInbox's permitted parent-chain timing window. Nitro's reorg-resistance checks prevented the batch poster from submitting historical messages under the existing bounds.
 
-The timing guard was functioning as designed. The engineering challenge was to recover historic publication **without rewriting SickB's existing blocks**.
+The recovery needed to satisfy two separate objectives:
 
-**Root-cause boundary:** the timing-bound error explains why an aged backlog could no longer be posted normally. It does **not** explain what originally caused posting to stop on September 14. That initial interruption remains a separate investigation.
+1. Make historical batches eligible for publication.
+2. Preserve SickB's existing execution history without introducing a historical reorganization.
 
-## Rehearsing the recovery
+The error explains **why an aged backlog could not be posted normally**. It does not establish what originally caused posting to stop on September 14. That initial interruption remains a separate root-cause investigation.
 
-Before making a production contract change, the founder built an isolated recovery environment on a **local Arbitrum One fork**. The rehearsal tested expanded SequencerInbox timing bounds against the existing historical SickB data.
+## Controlled recovery rehearsal
 
-The objective was to determine whether the backlog could be published while preserving historical block identity.
+Before modifying production, the recovery procedure was tested against an isolated Arbitrum One fork using copied chain data. The rehearsal tested expanded SequencerInbox timing bounds while preserving the historical SickB data.
 
-| Rehearsal measure | Recorded result |
+| Rehearsal measurement | Operator-recorded result |
 | --- | ---: |
-| Rehearsal batches | 175 |
-| Batch numbers | #1511 to #1685 |
-| Historical SickB blocks compared | 306,227 |
-| Block-hash mismatches | 0 |
+| Batches published on the fork | 175 |
+| Batch sequence | #1511 to #1685 |
+| Historical blocks compared | 306,227 |
+| Historical block-hash mismatches | 0 |
 | Historical sequence comparison | Passed |
-| Production chain modified in rehearsal | No |
+| Production modified during rehearsal | No |
 
-The local fork used artificial parent-chain block numbering, so the rehearsal required an adjusted block-number bound. **Its timing configuration was not copied directly into production.**
+The local fork used artificial parent-chain block numbering, so its block-bound parameters were adjusted to reproduce the effective timing constraints. **The fork's exact timing configuration was not copied directly to production.**
 
-The recorded result supports preservation of the **306,227 blocks compared in that rehearsal**. It should not be generalized to an independent, full-chain audit.
+The rehearsal results were generated in a controlled test environment, not submitted to the real Arbitrum One chain. The reported zero hash mismatches concern the **306,227 blocks compared in the rehearsal**. The complete original comparison artifact has not yet been published for independent reproduction.
 
-## The production recovery
+## Production recovery: November 9
 
-On **November 9, 2026**, the authorized SickB owner executed a SequencerInbox timing-parameter change on Arbitrum One through the deployed **UpgradeExecutor**.
+The authorized SickB owner submitted a transaction through the deployed Arbitrum One **UpgradeExecutor** to temporarily expand the SequencerInbox timing bounds.
 
-The recorded configurations were:
-
-| Parameter tuple | Values |
+| Configuration | Four recorded values |
 | --- | --- |
-| Original | `[28800, 300, 345600, 3600]` |
+| Original, operator-reported | `[28800, 300, 345600, 3600]` |
 | Temporary recovery | `[648000, 300, 7776000, 3600]` |
 
-These are the four raw values recorded in the operator's recovery notes. A public before-and-after read of the deployed contract, using the exact ABI and parameter ordering, has not yet been attached. The temporary configuration should **not** be assumed to describe the contract's present-day state.
+The owner transaction [`0x27b13a8030c9d67dc3c70fdaf8640d5feb654e59d6156f0420916a7c0844ea8c`](https://arbiscan.io/tx/0x27b13a8030c9d67dc3c70fdaf8640d5feb654e59d6156f0420916a7c0844ea8c) succeeded on **Arbitrum One (chain 42161)** in block **522,546,034**, at **02:37:23 UTC**. Its calldata targets the SequencerInbox and encodes the four temporary recovery values. The corresponding receipt is successful and includes a SequencerInbox log carrying those values.
 
-The operator reports that the owner transaction succeeded in **Arbitrum One block 522,546,034**. After the change reached Arbitrum One's safe head, the actual **production** batch poster resumed submitting the accumulated messages.
+After that transaction reached Arbitrum One's safe head, SickB's actual **production batch poster** resumed submitting the backlogged messages, using the live AnyTrust data availability system. The operator reports that AnyTrust DAS certificates were observed during posting.
 
-At approximately **02:50 UTC**, batch **#1511** was submitted and confirmed. Further production batch transactions followed.
+### Actual production recovery
 
-### Recorded production results
-
-| Measurement | Operator-recorded result |
+| Measurement | Result from H#2 recovery archive |
 | --- | ---: |
-| Recovered batch range | #1511 to #1526 |
-| Production recovery batches | 16 |
-| Historical message numbers covered | 111,118 to 306,977 |
-| Messages published | 195,860 |
-| Parent chain | Arbitrum One, 42161 |
-| Batch publication | Successful |
-| Data availability | AnyTrust DAS certificates observed |
-| Historical block-hash spot checks | Matched |
-| SickB finalized head reported | Block 306,978 |
+| First recovered batch | #1511 |
+| First batch included | November 9, 02:50:38 UTC |
+| Final recovered batch | #1526 |
+| Final batch included | November 9, 02:58:08 UTC |
+| Successful production batch transactions | **16 of 16** |
+| Total inclusion window | **7 minutes, 30 seconds** |
+| First `prevMessageCount` | 111,118 |
+| Final exclusive `newMessageCount` | 306,979 |
+| Declared messages published | **195,861** |
+| Parent-chain fees for the 16 batch transactions | **0.000120615507668 ETH** |
 
-The inclusive message-number range contains **195,860 messages** (`306977 - 111118 + 1`), consistent with the operator-recorded published-message count. This arithmetic check does not independently prove those messages were posted.
+The fee figure is calculated from the **16 individual Arbitrum One receipts** using `gasUsed * effectiveGasPrice`. It does not include server rental, infrastructure operation, troubleshooting, rehearsal work, the owner configuration transaction or other costs.
 
-The **16 production batches** differ from the **175 rehearsal batches** because the fork and production environments used different batch construction and publication conditions. They are not interchangeable batch ledgers.
+The separate owner configuration transaction paid **0.000001438025985851 ETH** in parent-chain fees. Across these specifically identified **17 transactions**, the combined fees were **0.000122053533653851 ETH**.
 
-The recovered production batches were sent by SickB's actual batch poster, not the rehearsal fork. The founder reports unchanged historical hashes in production spot checks around the previous parent-chain publication boundary and subsequent advancement of the finalized head through the recovered range.
+### Exact message-count reconciliation
 
-## What the checks establish
+The transaction calldata for each recovered batch includes a `prevMessageCount` and `newMessageCount`. All **15 adjacent message-count boundaries match**, beginning at **111,118** and ending at **306,979**, with the upper boundary exclusive.
 
-The recorded rehearsal demonstrated that a large historical backlog could be processed **without mismatches among the 306,227 compared block hashes**. The recorded production recovery demonstrated renewed parent-chain batch publication and AnyTrust certificate use, followed by progress of SickB's reported finalized head.
+```text
+306,979 - 111,118 = 195,861 declared messages
+```
 
-The evidence presently provided here is **founder-operated engineering evidence**, not the full public transaction-level reconstruction. Specifically, it does not independently establish continuous batch sequence coverage, current contract settings, third-party security certification or protection against a repeat incident.
+The original November engineering account listed **195,860 messages** and an ending index of 306,977. The archived production calldata instead declares **195,861**, a difference of one. The original figure is retained as a historical report, but the corrected value is used in this updated result.
 
-## The monitoring failure and the next obligation
+These are count arguments in **successfully included** SequencerInbox transactions, independently checked for internal consistency against the operator-supplied receipt and block archive. The range is not merely an estimate of batch sizes. Reproducing every underlying L3 message through derivation is still a separate proof task.
 
-The central operating failure was not simply that posting stopped. **The absence of parent-chain publication remained unnoticed for roughly 55 days.**
+### The recovered batch sequence connects to prior published history
 
-The sequencer's continued activity obscured the fact that the parent-chain settlement path was falling behind. The operational monitoring requirements now include:
+The H#2 evidence package contains 16 consecutive `SequencerBatchDelivered` events for batches #1511 through #1526, each associated with a successful Arbitrum One receipt.
 
-- Pending L3 messages compared with messages successfully published on Arbitrum One.
-- The age of the oldest unposted message and distance to the minimum allowable parent-chain bounds.
-- Batch-poster errors, transaction failures and account funding.
-- AnyTrust data availability, certificate health and independently observable services.
-- Parent-chain batch delivery and L3 finalization progress.
-- The health of the monitoring services themselves.
+The following accumulator checks all matched:
 
-A standalone watchdog was reportedly developed and subjected to further security review. **Its deployment and alerting-test results are not established by this report**. Monitoring deployment should be documented separately before claiming that recurrence detection is operating in production.
+| Accumulator verification | Result |
+| --- | ---: |
+| Stored `inboxAccs(1510)` equals batch #1511 `beforeAcc` | Match |
+| Adjacent `afterAcc` to `beforeAcc` links among recovered batches | **15 of 15** |
+| Batch #1526 `afterAcc` equals stored `inboxAccs(1526)` | Match |
+| Total equality comparisons | **17 of 17** |
 
-Longer term, independent observers and potentially community participants may contribute useful network-health evidence without receiving authority over production infrastructure. This is an aspiration, not a newly authorized product commitment.
+This establishes continuity of the recorded batch accumulators across the publication boundary and the recovered sequence. It does **not**, by itself, establish historical block-hash preservation or complete L3 execution derivation.
 
-## Public verification references
+### Historical L3 reference
 
-| Contract or record | Chain | Address or link |
-| --- | --- | --- |
-| SickB batch poster | Arbitrum One, 42161 | [0x43918b1428BF251BDE138C0FB1Fc470982d1d50d](https://arbiscan.io/address/0x43918b1428BF251BDE138C0FB1Fc470982d1d50d) |
-| SequencerInbox | Arbitrum One, 42161 | [0x7d3a5b12568dd638e339fadf38374bb67916ee41](https://arbiscan.io/address/0x7d3a5b12568dd638e339fadf38374bb67916ee41) |
-| UpgradeExecutor | Arbitrum One, 42161 | [0x891e283312d2b9cfd5a41384d737652a40b1fb85](https://arbiscan.io/address/0x891e283312d2b9cfd5a41384d737652a40b1fb85) |
-| Reported owner transaction block | Arbitrum One, 42161 | [Block 522,546,034](https://arbiscan.io/block/522546034) |
+The raw evidence archive also records SickB Chain **block 306,978**:
 
-The contract addresses, recovery block and results above are transcribed from the operator-supplied recovery account. The specified Arbiscan contract and block pages were **not independently retrievable during this documentation update**. Their presence as links should not be mistaken for successful transaction or ABI verification.
+- Block hash: `0xc14759cc06f2cc0c0d98073f4b0f9dd651e570fd1b38ab12060afd1d04ab24da`
+- Timestamp: **November 9, 2026, 02:57:37 UTC**
+- Network: **SickB Chain, chain ID 5016**
 
-### Evidence required to complete independent reconciliation
+This is one recorded historical L3 block that an outside developer can check against SickB's public RPC. It is not an independently reproduced comparison against every pre-recovery block hash or standalone proof of finalization.
 
-1. **All 16 production batch-posting transaction hashes**, with block numbers, block hashes, receipt statuses, method signatures and decoded SequencerInbox events.
-2. The full **UpgradeExecutor owner transaction hash**, verified target and calldata, and its receipt in the reported Arbitrum One block.
-3. Read-only **original, temporary and, if applicable, restored** SequencerInbox parameter snapshots, including the exact contract ABI used to decode the tuple.
-4. The last successful pre-interruption batch receipt and the first successful recovered batch receipt, with UTC block timestamps.
-5. A reproducible ledger showing complete message and batch sequence coverage through #1526 and the L3 derivation/finalization progress to block 306,978.
-6. A sanitized rehearsal run record that supports the 175-batch test, 306,227 historical hashes and zero mismatches.
-7. Dated watchdog deployment and alerting test results before describing monitoring improvements as operating.
+## Historical continuity and settlement
 
-**Date reconciliation:** an archived founder communication dated **November 8, 2026** reports the 55-day backlog recovered (community record #62714), whereas this engineering account dates the owner transaction and production restart to **November 9, 2026**. The exact UTC sequence must be reconciled against the Arbitrum One receipts and archived report timestamps. Neither record should be silently redated.
+The controlled rehearsal reportedly compared **306,227** historical blocks with zero hash mismatches. Production operator checks around the previous publication boundary also reportedly matched original historical block hashes.
 
-Until these artifacts are indexed, this report provides a substantive operating account and a reproducible verification plan, **not a completed independent settlement-receipt audit**.
+After publication, the operator reported that SickB's finalized head advanced to block **306,978**. The supplied archive independently captures that L3 block, but does **not** include a complete original-versus-recovered historical hash set or a full finalization/derivation proof.
 
-For the address-level posting activity and cost snapshot captured on December 2, see [the parent-chain incident evidence record](../evidence/parent-chain-batch-posting-incident-2026.md). For outstanding verification work, see the [evidence backlog](../evidence/verification-gaps.md).
+Together, these findings support the account that the backlog was published while preserving the **history examined during the rehearsal and production checks**.
 
-## Closing perspective
+They must not be represented as a completed independent full-history security audit.
 
-SickB Chain is a founder-operated blockchain built on Arbitrum technology, with real infrastructure, applications, financial responsibility and operational risks.
+## What the incident changed
 
-Keeping a blockchain alive requires monitoring more than its sequencer. It requires watching execution, data availability, parent-chain publication and finalization as distinct processes.
+The recovery restored parent-chain batch publication, but it also exposed a serious monitoring weakness.
 
-**The chain kept producing blocks. We restored its publication history. The next responsibility is ensuring a failure of this magnitude cannot remain invisible again.**
+The sequencer could continue producing blocks while parent-chain publication remained stalled, without sufficiently visible escalation.
+
+The monitoring work therefore targets:
+
+- Produced L3 messages compared with messages successfully published to Arbitrum One.
+- Age of the oldest unpublished message.
+- Batch-poster errors, transaction confirmations and account funding.
+- AnyTrust data availability and parent-chain progress.
+- L3 derivation and finalization progress.
+- Watchdog availability, alert delivery and degraded monitoring states.
+
+The intended design is an **independently operated, read-only watchdog** with clear warning and critical alerts. Development and security review were reported, but **production deployment, test results and alert-delivery evidence must be documented separately**. Neither this incident report nor a design proposal proves that monitoring is now active.
+
+Independent observers and community contributors may eventually help report network-health evidence without receiving authority over production infrastructure.
+
+## Public evidence and reproducibility
+
+The parent-chain contracts and batch-poster address are:
+
+| Role | Arbitrum One address |
+| --- | --- |
+| SequencerInbox | [`0x7d3a5b12568dd638e339fadf38374bb67916ee41`](https://arbiscan.io/address/0x7d3a5b12568dd638e339fadf38374bb67916ee41) |
+| UpgradeExecutor | [`0x891e283312d2b9cfd5a41384d737652a40b1fb85`](https://arbiscan.io/address/0x891e283312d2b9cfd5a41384d737652a40b1fb85) |
+| Production batch poster | [`0x43918b1428bf251bde138c0fb1fc470982d1d50d`](https://arbiscan.io/address/0x43918b1428bf251bde138c0fb1fc470982d1d50d) |
+
+The evidence package includes:
+
+- [The full 16-batch transaction and receipt index](../evidence/arb-one-recovery-batch-events-2026-12-02.md), including the 17 accumulator comparisons.
+- [The December 2 raw archive reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md), including its recorded archive SHA-256, exact inclusion times, fee accounting and limitations.
+- [A machine-readable batch message-count ledger](../evidence/data/arb-one-recovery-message-counts-2026-12-02.csv).
+- [The batch-poster activity and cost snapshot](../evidence/parent-chain-batch-posting-incident-2026.md).
+
+The full raw archive was supplied for engineering review but is **not yet published in this repository**. Its SHA-256 is recorded in the reconciliation document so the exact source package can be identified.
+
+An independent reviewer can reproduce the parent-chain observations using a separate Arbitrum One RPC or Arbiscan. This review checked the **founder-supplied H#2 Nitro data for internal consistency**, not a second independent network extraction.
+
+Still outstanding are the exact pre-interruption batch #1510 receipt, original and restored timing-bound contract-state reads, a reproducible full L3 historical comparison and documented watchdog deployment or alert-delivery tests.
+
+An archived community announcement dated **November 8** said the backlog had been recovered, while the owner transaction and recovered batch inclusions are dated **November 9 UTC**. Both historical records are preserved; the announcement's exact timing and intended meaning still require reconciliation. The receipts establish the November 9 production timeline.
+
+## Conclusion
+
+**Fifty-five days of unpublished SickB Chain history were recovered through 16 successful Arbitrum One batch transactions in seven minutes and thirty seconds.**
+
+The repair did not require discarding the historical chain state **examined during the recovery rehearsal and production checks**, according to the recorded comparisons.
+
+The longer-term engineering lesson is that execution, data availability, parent-chain publication and finalization require separate monitoring.
+
+**SickB Chain recovered its batch publication history. The next responsibility is making sure a similar failure cannot remain undetected.**
 
 ---
 
-*SickB Digital LLC | Public engineering record. Prepared from the November 2026 recovery account and operator observations, with independent receipt reconciliation still in progress.*
+*SickB Digital LLC | Public engineering record, November 2026. Updated with December 2 receipt and calldata reconciliation. Founder-operated recovery with publicly inspectable onchain references and explicitly identified verification boundaries.*
