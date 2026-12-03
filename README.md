@@ -53,6 +53,8 @@ The architecture uses a single-operator sequencer and committee-based data avail
 
 ## History worth preserving
 
+The [SickB Founder Journal](founder-journal/README.md) preserves dated first-person development accounts and reflections, separately from formal engineering documentation and verification evidence.
+
 When Pepe Unchained's infrastructure changed in 2025, SickB holders voluntarily entrusted legacy tokens to Joshua for a manually checked 1:1 Ethereum migration. Founder announcements and a participant's receipt confirmation are preserved in the project archive. The complete wallet-by-wallet reconciliation is still an evidence task.
 
 PinkSale and GemPad were discontinued. The original community record includes a PinkSale refund acknowledgement and instructions for GemPad participants to obtain refunds; confirming the full ETH returned to all participants requires the underlying sale and refund transactions. September 2025 founder announcements also describe two 250-million-SICKB Ethereum-era burns. The larger historical burn total remains subject to complete ERC-20 event reconstruction rather than being presented as verified supply.
