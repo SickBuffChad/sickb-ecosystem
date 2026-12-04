@@ -8,4 +8,5 @@ For technical documentation and verifiable records, see the [repository overview
 
 | Date | Entry | Subject |
 | --- | --- | --- |
+| 2026-12-04 | [When Cryptography Comes Under Attack, Trust Becomes the Most Valuable Commodity](2026-12-04-cryptography-and-trust.md) | AI, cryptography, exchange breaches, Vault security architecture and digital/human trust |
 | 2026-12-02 | [Herding Water Buffalo: A Day in the Life of SickB Chad](2026-12-02-herding-water-buffalo.md) | ChadBot administration, engineering evidence, roadmap and the whitepaper rewrite |
