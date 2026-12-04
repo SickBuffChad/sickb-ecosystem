@@ -40,7 +40,7 @@ This list orders existing documentation gaps; it does not add product features o
 | P1 | Bridge deposit/withdrawal pairs | One exact-ID pair per direction, with block numbers, receipt statuses and log checks | Twelve selected pairs are already documented, but full-history coverage is not established |
 | P1 | Contract inventory and roles | Chain-qualified contract list with verified ABI/source availability, code hash, and publicly readable permissions | Public addresses exist; current role review and independent audit have not been completed here |
 | P1 | Backing and wrapped supply | Common UTC cutoff, both chain block hashes, all three asset balances and in-flight accounting | [Procedure exists](../evidence/reconciliation-method.md); numerical reconciliations are still outstanding |
-| P2 | Orbit parent-chain posting | Reproduce pre-gap and post-recovery SequencerInbox receipts using the [incident evidence guide](../evidence/parent-chain-batch-posting-incident-2026.md) | The founder reports an unnoticed approximately 55-day posting interruption and full catch-up; the screenshot identifies address and activity, not complete batch continuity |
+| P2 | Orbit parent-chain posting | Independently reproduce the [16 batch receipts, accumulator checks and decoded message-count ledger](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) against a second source and locate pre-gap batch #1510 | The founder-supplied H#2 archive establishes 16 successful transactions and 195,861 continuous declared messages; full L3 derivation and independent verification remain open |
 | P2 | Vault authorization and recovery | Public deployment receipts and role matrix, separating owner, device, relayer, guardian and bot paths | Contracts and founder test activity are documented; full independent permission review is pending |
 | P2 | Consumer QA / ChadBot | Dated, redacted Android testing and current service capability proof | Current products are described; not every integration has external verification |
 | P3 | 2025 migration, burns and refunds | Complete chain-specific transaction ledger, with original-record provenance | [Archive-source register](../evidence/historical-provenance.md) exists; several totals require independent reconciliation |
@@ -58,7 +58,7 @@ Suggested first seven sessions (order can change as evidence becomes available):
 | 3 | Contract existence | Two or three contract code hashes and chain IDs are recorded with commands |
 | 4 | Bridge receipts | Independently reread one deposit and one withdrawal pair from the published sample |
 | 5 | Vault trust boundaries | Publish a concise owner/device/operator/guardian/bot role matrix, backed by deployed interfaces |
-| 6 | Parent-chain settlement | Independently verify the identified poster and SequencerInbox with at least one dated parent-chain receipt, then work toward gap-boundary evidence |
+| 6 | Parent-chain settlement | Independently cross-check one published batch-recovery receipt and calldata boundary, then the pre-gap #1510 receipt, using the [archive reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) |
 | 7 | Evidence quality review | Check links, dates, changed statuses and unresolved claims; update the evidence backlog without hiding gaps |
 
 Do not mark an item verified until its source and execution result are captured. Do not use market capitalization as a proxy for capital invested, bridge collateral or protocol revenue.

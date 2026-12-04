@@ -63,7 +63,7 @@ Vaults are individual smart contracts owned through the user's wallet. A registe
 
 ## Practical experience and known limits
 
-In 2026, Joshua Spoehr investigated and recovered from an extended parent-chain batch-posting backlog, with AI assistance to the engineering and analysis workflow. That experience is relevant to operational reliability, but complete dated posting receipts and reconciliation artifacts remain a separate publication task.
+In 2026, Joshua Spoehr investigated and recovered from an extended parent-chain batch-posting backlog, with AI assistance to the engineering and analysis workflow. The [recovery report](batch-posting-recovery-2026-11-09.md) and [raw H#2 archive reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) now record all 16 successful recovery receipts, parent-block references, accumulator continuity and the corrected 195,861 declared message count. Independent second-source verification, full L3 derivation and reliable monitoring deployment remain separate tasks.
 
 The [MetaMask Mobile investigation](metamask-mobile-relay-recovery.md) documented a physical-device wallet-confirmation issue and a reversible Android workaround. Successful bidirectional bridge tests after the workaround required no SickB production code changes. A proposed wallet-side recovery repair remains experimental.
 

@@ -14,7 +14,7 @@ Project lead: **Joshua Spoehr, Owner and Founder of SickB Digital LLC, Systems A
 | 2. Architecture and deployed products | [Architecture and products](docs/architecture-products.md) | Orbit topology, self-operated nodes, Baht Bus, DEX, Vault, Social, Android and ChadBot |
 | 3. Developer onboarding and integration | [Developer start](docs/developer-start.md) | Chain settings, public RPC, contract addresses, gas sponsorship, read-only checks and integration boundaries |
 | 4. Verifiable engineering evidence | [Evidence index](evidence/INDEX.md) | Genesis receipt, matched L1/L3 transfers, mobile debugging, proof gaps and reserve-reconciliation method |
-| 5. Roadmap and collaboration | [Current priorities and collaboration](docs/collaboration.md) | Existing milestones, integration opportunities, technical review and mentorship objectives |
+| 5. Engineering roadmap and collaboration | [Engineering roadmap](docs/collaboration.md) | Reliability, bridge/Vault assurance, Product Zero acceptance, governance decision gates, review and mentorship |
 
 A developer unfamiliar with SickB can follow the [independent developer review guide](docs/independent-review.md), which starts with chain identity and read-only transactions, identifies trust boundaries, and links each outstanding proof requirement to the existing evidence backlog.
 
@@ -74,10 +74,10 @@ Read the [founding history](docs/history.md), the [original-record provenance re
 - [Baht Bus architecture](docs/baht-bus-bridge.md) covers both directions, verification roles, gas sponsorship, the L3 atomicity boundary and the Ethereum lockbox.
 - [November 25 cross-chain transaction evidence](evidence/bridge-matched-transfers-2026-11-25.md) records ten selected exact-ID matches and two later mobile follow-ups, with source and destination transaction hashes and UTC block timestamps. The first ten had a 45-second median inclusion-to-inclusion time. This is a test sample, not a performance guarantee.
 - [MetaMask Mobile relay recovery](docs/metamask-mobile-relay-recovery.md) documents the controlled communication failure reproduction and a verified Android background-network workaround on one physical device. The bridge continued to work as designed; no SickB production changes were necessary for the successful post-workaround tests.
-- [55 Days Behind: batch-posting recovery](docs/batch-posting-recovery-2026-11-09.md) describes the unnoticed September to November parent-chain posting interruption, local-fork rehearsal, reported production catch-up and the transaction-level proof still needed to independently verify the recovery.
+- [55 Days Behind: batch-posting recovery](docs/batch-posting-recovery-2026-11-09.md) documents the September to November interruption, local-fork rehearsal, 16 successful recovered Arbitrum One batch receipts, 195,861 messages declared in contiguous calldata and the remaining independent L3 verification limits.
 - [Genesis block 10](evidence/genesis-block-10.md) preserves the immutable dedication and transaction fields.
 - [Collateral reconciliation procedure](evidence/reconciliation-method.md) explains how to compare Ethereum lockbox balances with SickB wrapped supply and in-flight transactions without inventing a reserve total.
-- [Outstanding verification gaps](evidence/verification-gaps.md) identifies still-missing parent-chain recovery receipts, full-history matching, token burn/refund proof bundles, audited-style backing data and broader testing.
+- [Outstanding verification gaps](evidence/verification-gaps.md) identifies independent recovery receipt cross-checks, full-history L3 derivation, collateral accounting, token burn/refund proof, Vault permissions and broader device testing that remain open.
 
 Market capitalization is not corporate funding, bridge locked value, protocol revenue or an estimate of capital invested in SickB. Those measures must be evidenced independently.
 
@@ -102,7 +102,7 @@ SickB has submitted an application to the Arbitrum Foundation **ARB02 Mentorship
 
 The immediate priorities are developer collaboration, user adoption, outside scrutiny, practical guidance and a sustainable operating model. Financial support would be welcome but is not the primary reason for applying.
 
-Read [current collaboration priorities](docs/collaboration.md) and [our AI-assisted engineering workflow](docs/engineering-workflow.md) before proposing work. This portfolio does not publish private deployment code, signing infrastructure or credentials, grant an unstated software license, or authorize changes to live services.
+Read [the current engineering roadmap and collaboration priorities](docs/collaboration.md) and [our AI-assisted engineering workflow](docs/engineering-workflow.md) before proposing work. This portfolio does not publish private deployment code, signing infrastructure or credentials, grant an unstated software license, or authorize changes to live services.
 
 No third-party security audit of the entire ecosystem is claimed. Corrections and independently reproducible observations are welcome.
 
