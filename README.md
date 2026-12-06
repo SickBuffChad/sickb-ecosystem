@@ -71,6 +71,8 @@ Read the [founding history](docs/history.md), the [original-record provenance re
 
 ## Engineering evidence you can inspect
 
+- [December 6 Node Lab overnight recovery](docs/node-lab-overnight-recovery-2026-12-06.md) records the founder's V3 laptop lid-resume test, 1,031 published blocks recovered and limitations. See also [December 3 genesis reconstruction](docs/independent-mainnet-reconstruction-2026-12-03.md).
+
 - [Baht Bus architecture](docs/baht-bus-bridge.md) covers both directions, verification roles, gas sponsorship, the L3 atomicity boundary and the Ethereum lockbox.
 - [November 25 cross-chain transaction evidence](evidence/bridge-matched-transfers-2026-11-25.md) records ten selected exact-ID matches and two later mobile follow-ups, with source and destination transaction hashes and UTC block timestamps. The first ten had a 45-second median inclusion-to-inclusion time. This is a test sample, not a performance guarantee.
 - [MetaMask Mobile relay recovery](docs/metamask-mobile-relay-recovery.md) documents the controlled communication failure reproduction and a verified Android background-network workaround on one physical device. The bridge continued to work as designed; no SickB production changes were necessary for the successful post-workaround tests.
