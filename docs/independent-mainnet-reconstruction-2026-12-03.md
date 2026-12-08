@@ -5,6 +5,8 @@
 
 ## Result
 
+**Subsequent update:** [December 7 community release](node-runner-community-release-2026-12-07.md) records the publicly distributed Windows 0.1.0 package and fresh reconstruction with public read endpoints. This original experiment remains a founder-operated test as described below.
+
 A second machine, a founder-operated laptop running Docker in WSL2, initialized SickB Chain from genesis and reconstructed its published history through block **366,673**. The node used the parent-chain RPC and three historical AnyTrust REST endpoints, reached a reported synchronized state (`eth_syncing: false`), and reproduced the exact November 9 recovery endpoint block hash at **306,978**.
 
 The measured interval from initial Nitro startup to the last recorded block was **2 hours, 8 minutes, 11.374 seconds**, including one controlled restart following a historical retrieval timeout. This is an observed run, not a general synchronization performance guarantee.

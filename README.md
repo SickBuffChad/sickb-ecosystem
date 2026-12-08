@@ -24,6 +24,7 @@ A developer unfamiliar with SickB can follow the [independent developer review g
 | --- | --- |
 | SickB Chain | Live since June 3, 2026. Arbitrum Orbit AnyTrust L3, chain ID 5016, parented to Arbitrum One |
 | Infrastructure | Founder-operated Ethereum Reth and Lighthouse nodes, Arbitrum One Nitro node, SickB sequencer and AnyTrust services |
+| Community Node Runner | Windows 0.1.0 public at [Node Lab](https://sickb.io/nodes); founder's final release installation reconstructed and verified published history. Linux demonstrated; public Linux distribution and external operator acceptance pending |
 | Baht Bus Bridge | Mainnet Ethereum to SickB asset routes in both directions for SICKB, WETH and USDC; supported flows incorporate gSICKB sponsorship |
 | SickB DEX | Mainnet trading and swap interfaces |
 | SickPad | Deployed founder-launch infrastructure; general third-party adoption should not be assumed |
@@ -71,15 +72,17 @@ Read the [founding history](docs/history.md), the [original-record provenance re
 
 ## Engineering evidence you can inspect
 
+- [December 7 community node release](docs/node-runner-community-release-2026-12-07.md) records the verified package identity, first physical 0.1.0 Windows reconstruction through block 378,625 and remaining recovery and third-party acceptance gates. Install from [SickB.io](https://sickb.io/nodes/windows).
+
 - [December 6 Node Lab overnight recovery](docs/node-lab-overnight-recovery-2026-12-06.md) records the founder's V3 laptop lid-resume test, 1,031 published blocks recovered and limitations. See also [December 3 genesis reconstruction](docs/independent-mainnet-reconstruction-2026-12-03.md).
 
 - [Baht Bus architecture](docs/baht-bus-bridge.md) covers both directions, verification roles, gas sponsorship, the L3 atomicity boundary and the Ethereum lockbox.
 - [November 25 cross-chain transaction evidence](evidence/bridge-matched-transfers-2026-11-25.md) records ten selected exact-ID matches and two later mobile follow-ups, with source and destination transaction hashes and UTC block timestamps. The first ten had a 45-second median inclusion-to-inclusion time. This is a test sample, not a performance guarantee.
 - [MetaMask Mobile relay recovery](docs/metamask-mobile-relay-recovery.md) documents the controlled communication failure reproduction and a verified Android background-network workaround on one physical device. The bridge continued to work as designed; no SickB production changes were necessary for the successful post-workaround tests.
-- [55 Days Behind: batch-posting recovery](docs/batch-posting-recovery-2026-11-09.md) describes the unnoticed September to November parent-chain posting interruption, local-fork rehearsal, reported production catch-up and the transaction-level proof still needed to independently verify the recovery.
+- [55 Days Behind: batch-posting recovery](docs/batch-posting-recovery-2026-11-09.md) describes the unnoticed September to November parent-chain posting interruption, local-fork rehearsal, production catch-up. The [December 2 reconciliation](evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) checks 16 supplied parent-chain receipts and the 195,861-message delta; independent second-source checks and broader derivation evidence remain open.
 - [Genesis block 10](evidence/genesis-block-10.md) preserves the immutable dedication and transaction fields.
 - [Collateral reconciliation procedure](evidence/reconciliation-method.md) explains how to compare Ethereum lockbox balances with SickB wrapped supply and in-flight transactions without inventing a reserve total.
-- [Outstanding verification gaps](evidence/verification-gaps.md) identifies still-missing parent-chain recovery receipts, full-history matching, token burn/refund proof bundles, audited-style backing data and broader testing.
+- [Outstanding verification gaps](evidence/verification-gaps.md) identifies remaining parent-chain second-source checks, full-history matching, token burn/refund proof bundles, audited-style backing data and broader testing.
 
 Market capitalization is not corporate funding, bridge locked value, protocol revenue or an estimate of capital invested in SickB. Those measures must be evidenced independently.
 
@@ -93,6 +96,7 @@ Market capitalization is not corporate funding, bridge locked value, protocol re
 | Mainnet explorer | [SickB Scan](https://sickb.io/explorer), labeled SickB Chain mainnet, chain ID 5016 |
 | Ethereum lockbox, chain 1 | [0x86734D2fc365231b8502254e08aE635Ae949DA0A](https://etherscan.io/address/0x86734D2fc365231b8502254e08aE635Ae949DA0A) |
 | Main product | [sickb.io](https://sickb.io) |
+| Community node installer | [Windows 0.1.0](https://sickb.io/nodes/windows) |
 | Ethereum asset bridge | [sickb.io/bridge](https://sickb.io/bridge) |
 | Developer contract list | [Chain-specific mainnet references](docs/developer-start.md#contracts-and-supported-assets) |
 

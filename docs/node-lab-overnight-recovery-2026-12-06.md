@@ -2,6 +2,8 @@
 
 **Engineering evidence report | December 6, 2026 | Chain 5016**
 
+**Subsequent update:** [December 7 Windows community release](node-runner-community-release-2026-12-07.md) documents the public installer, later physical restart finding from the earlier community pilot and successful fresh 0.1.0 reconstruction. The V3 observations and limitations below are retained as of December 6.
+
 ## Result and provenance
 
 Founder-operated laptop resumed after approximately eight hours with its lid closed. The operator reports opening the lid and observing recovery on a phone, without terminal commands or manual node restart. H#1 remained the permanent reference node. The following values are transcribed from founder-supplied My Herd screenshots; no raw supervisor logs, original screenshot files or independent RPC captures are included in this commit.

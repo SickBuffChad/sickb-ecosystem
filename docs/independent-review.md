@@ -40,10 +40,14 @@ This list orders existing documentation gaps; it does not add product features o
 | P1 | Bridge deposit/withdrawal pairs | One exact-ID pair per direction, with block numbers, receipt statuses and log checks | Twelve selected pairs are already documented, but full-history coverage is not established |
 | P1 | Contract inventory and roles | Chain-qualified contract list with verified ABI/source availability, code hash, and publicly readable permissions | Public addresses exist; current role review and independent audit have not been completed here |
 | P1 | Backing and wrapped supply | Common UTC cutoff, both chain block hashes, all three asset balances and in-flight accounting | [Procedure exists](../evidence/reconciliation-method.md); numerical reconciliations are still outstanding |
-| P2 | Orbit parent-chain posting | Reproduce pre-gap and post-recovery SequencerInbox receipts using the [incident evidence guide](../evidence/parent-chain-batch-posting-incident-2026.md) | The founder reports an unnoticed approximately 55-day posting interruption and full catch-up; the screenshot identifies address and activity, not complete batch continuity |
+| P2 | Orbit parent-chain posting | Reproduce pre-gap and post-recovery SequencerInbox receipts using the [incident evidence guide](../evidence/parent-chain-batch-posting-incident-2026.md) | The [December 2 reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) checked 16 supplied receipt triplets and continuous count boundaries; independently reproduce the receipts and remaining boundaries |
 | P2 | Vault authorization and recovery | Public deployment receipts and role matrix, separating owner, device, relayer, guardian and bot paths | Contracts and founder test activity are documented; full independent permission review is pending |
 | P2 | Consumer QA / ChadBot | Dated, redacted Android testing and current service capability proof | Current products are described; not every integration has external verification |
 | P3 | 2025 migration, burns and refunds | Complete chain-specific transaction ledger, with original-record provenance | [Archive-source register](../evidence/historical-provenance.md) exists; several totals require independent reconciliation |
+
+## Community node reproduction
+
+An external Windows operator can now follow [the public installer guide](https://sickb.io/nodes/windows) and compare the observed behavior with the [0.1.0 release record](node-runner-community-release-2026-12-07.md). Check the package checksum, reconstruction state, historical checkpoint and safe hash; record failures as well as successes. This is a separate operator's local execution test, not proof of active validation or an audit. Never share raw diagnostics publicly.
 
 ## Small daily documentation sessions
 

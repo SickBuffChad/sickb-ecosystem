@@ -68,7 +68,7 @@ This public repository is the **current official SickB engineering documentation
 
 Founder and community discussions in 2025 described a **Sick Buffalo DAO**, specialized **subDAOs**, broader community node and validator participation, entertainment and gaming, possible **real-world asset (RWA)** projects, and a physical **Sick Buffalo Bar** in Pattaya. The founder's archived April and June 2025 messages and earlier governance experiments document these ideas independently of later narrative summaries. In particular, the Sick Buffalo Bar was discussed by the founder during the April-to-May migration, and community participation in infrastructure and RWAs appeared in June and August development discussions.
 
-These remain **historical ambitions**. A public governance repository or prototype is not evidence that the corresponding DAO, validator program, real-world asset ownership, entertainment venue or physical bar has been deployed. Nothing in this record adds development commitments or launch dates.
+These are **historical ambitions**; community full-node distribution has begun with the [December 7, 2026 Windows 0.1.0 release](node-runner-community-release-2026-12-07.md), while external adoption and validator participation remain unestablished. A public governance repository or prototype is not evidence that the corresponding DAO, validator program, real-world asset ownership, entertainment venue or physical bar has been deployed. Nothing in this record adds development commitments or launch dates.
 
 ## How the project was developed
 

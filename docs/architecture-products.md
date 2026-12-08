@@ -1,6 +1,6 @@
 # Architecture and deployed products
 
-**As documented November 2026.** SickB Chain is a live EVM-compatible Arbitrum Orbit AnyTrust Layer 3, chain ID 5016, parented to Arbitrum One. The system includes the chain, an ecosystem-specific Ethereum asset bridge and applications running on top of the L3.
+**Originally documented November 2026; community node status updated December 7, 2026.** SickB Chain is a live EVM-compatible Arbitrum Orbit AnyTrust Layer 3, chain ID 5016, parented to Arbitrum One. The system includes the chain, an ecosystem-specific Ethereum asset bridge and applications running on top of the L3.
 
 The project uses Ethereum and Arbitrum infrastructure rather than replacing those security and settlement systems.
 
@@ -52,7 +52,8 @@ No hostnames for nonpublic nodes, machine access instructions, signing configura
 | Vault | Mainnet contracts and founder-tested human workflows | Owner-held contracts with passkey confirmations for supported sends and swaps | Operator and factory privileges remain security considerations |
 | Social | Live website | Wallet-linked posts, profiles, discovery and interactions | Does not imply established mass adoption |
 | Android Product Zero | Google Play internal testing | Mobile access to Social and related onchain workflows | General Play production release not claimed |
-| ChadBot | V3 functionality implemented, integrations vary | Community history, memory, web research and read-only chain context | Server-side capabilities must be confirmed separately |
+| ChadBot | V3 functionality implemented; Node Lab help guides and public Social handoff released | Community history, memory, web research, read-only chain context and node guidance | No private support or automatic diagnostic upload; stored guide refresh and live assistant QA remain separate |
+| Community Node Runner | Windows 0.1.0 publicly distributed; Linux founder-operated demonstration | Local full-node reconstruction, monitoring and published-history comparison | No third-party acceptance, active validation or public My Herd pairing claimed |
 | Explorer and governance | Explorer available; governance still evolving | Network inspection and a framework for future stewardship | Planned DAO reserve custody is not presented as complete |
 
 ## Bridge and Vault trust boundaries
@@ -63,7 +64,7 @@ Vaults are individual smart contracts owned through the user's wallet. A registe
 
 ## Practical experience and known limits
 
-In 2026, Joshua Spoehr investigated and recovered from an extended parent-chain batch-posting backlog, with AI assistance to the engineering and analysis workflow. That experience is relevant to operational reliability, but complete dated posting receipts and reconciliation artifacts remain a separate publication task.
+In 2026, Joshua Spoehr investigated and recovered from an extended parent-chain batch-posting backlog, with AI assistance to the engineering and analysis workflow. That experience is relevant to operational reliability, but the [December 2 reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) documents 16 supplied recovery receipts and 195,861 messages; independent second-source checks remain open. The [December 7 community release](node-runner-community-release-2026-12-07.md) demonstrates fresh Windows reconstruction beyond the historical recovery checkpoint using public read endpoints.
 
 The [MetaMask Mobile investigation](metamask-mobile-relay-recovery.md) documented a physical-device wallet-confirmation issue and a reversible Android workaround. Successful bidirectional bridge tests after the workaround required no SickB production code changes. A proposed wallet-side recovery repair remains experimental.
 
