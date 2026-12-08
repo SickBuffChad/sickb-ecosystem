@@ -106,6 +106,10 @@ When testing a transaction:
 4. Match each cross-chain transfer by its unique bridge ID, not by amount and timestamp proximity.
 5. Reconcile pending or failed wallet interactions before submitting again.
 
+## Run a community full node
+
+The first public Windows package (0.1.0) is available at [sickb.io/nodes/windows](https://sickb.io/nodes/windows). No wallet, SICKB tokens, private RPC credentials or manual companion installation are required. Use the official illustrated guide and checksum. [Release evidence](node-runner-community-release-2026-12-07.md) records the founder's completed reconstruction and remaining physical recovery tests. Linux has been demonstrated internally; public Linux distribution is not yet available. Full-node execution is not active validation or public My Herd pairing.
+
 ## Public versus private
 
 This repository contains documentation, published transaction references, high-level architecture and selected engineering evidence. It does not include the production application source tree, contract deployment keys, private server files, signing infrastructure, internal database contents, privileged API tokens or unreviewed customer data.

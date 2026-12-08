@@ -12,7 +12,7 @@ These items are already part of the project's documented work. They do not add n
 | --- | --- | --- |
 | Consumer onboarding | Live Social website, bridge, Vault workflows and Android internal testing | Improve reliability and complete broader internal device testing before general distribution |
 | Bridge evidence | Sampled exact-ID mainnet receipts published | Complete historical matching and dated collateral/fee reconciliation |
-| Infrastructure operations | Self-operated nodes, sequencer and recovery experience | Document parent-chain batch-posting evidence and strengthen operational review |
+| Infrastructure operations | Self-operated nodes, sequencer, reconciled batch recovery and [Windows 0.1.0 community installer](node-runner-community-release-2026-12-07.md) | External installation feedback, physical saved-state restart confirmation, wider recovery testing and operational review |
 | Security | Contract-level checks and founder mainnet tests documented | Broader independent security review and transparent permission documentation |
 | Ecosystem collaboration | Orbit L3, DeFi interfaces, community tools and public portfolio | Connect with developers and partners on integration, user adoption and useful technical contributions |
 | Governance | Framework under development | Continue existing work toward community stewardship without representing future multisig custody as live |
@@ -23,7 +23,7 @@ No new release commitments, milestones or feature expansions are made by this do
 
 Founder and community records from 2025 include ideas for a Sick Buffalo DAO, project-specific subDAOs, community-operated nodes and validator participation, entertainment, RWA integration, and a future Sick Buffalo Bar. These discussions preceded the current deployed product portfolio and are recorded in the [founding history](history.md) and [historical provenance register](../evidence/historical-provenance.md).
 
-These are long-term ambitions, not additional commitments in the ARB02 documentation effort. The priorities in the table above remain unchanged.
+These were long-term ambitions in the ARB02 documentation effort. Community full-node distribution has now begun with Windows 0.1.0; active validation, public profile pairing and the other ambitions remain separate, uncommitted work.
 
 ## Suitable collaboration paths
 
