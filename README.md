@@ -10,6 +10,8 @@ Project lead: **Joshua Spoehr, Owner and Founder of SickB Digital LLC, Systems A
 
 [Current Node Runner status and limitations](docs/node-runner-status-2026-12-08.md).
 
+**December 9, 2026 follow-up:** A single founder-operated Windows test successfully migrated from 0.1.0 through an interrupted 0.1.2 update to 0.1.3, loaded saved blockchain state and returned to verified published-history status. This is not a public replacement release. See the [physical migration evidence](evidence/windows-node-migration-2026-12-09.md).
+
 ## Start here: five areas
 
 | Area | First document | What you will find |
@@ -28,7 +30,7 @@ A developer unfamiliar with SickB can follow the [independent developer review g
 | --- | --- |
 | SickB Chain | Live since June 3, 2026. Arbitrum Orbit AnyTrust L3, chain ID 5016, parented to Arbitrum One |
 | Infrastructure | Founder-operated Ethereum Reth and Lighthouse nodes, Arbitrum One Nitro node, SickB sequencer and AnyTrust services |
-| Community Node Runner | Windows 0.1.0 reconstructed published history on the founder's laptop; new installations discouraged after review. 0.1.1 is a controlled-lab candidate only. Linux demonstrated; external acceptance pending |
+| Community Node Runner | Windows 0.1.0 reconstructed published history on the founder's laptop; new installations discouraged after review. 0.1.3 completed one founder-operated in-place Windows migration and saved-state recovery; no public rollout. Linux demonstrated; external acceptance pending |
 | Baht Bus Bridge | Mainnet Ethereum to SickB asset routes in both directions for SICKB, WETH and USDC; supported flows incorporate gSICKB sponsorship |
 | SickB DEX | Mainnet trading and swap interfaces |
 | SickPad | Deployed founder-launch infrastructure; general third-party adoption should not be assumed |
@@ -75,6 +77,8 @@ In December 2025, Joshua lost a phone containing wallet and authentication acces
 Read the [founding history](docs/history.md), the [original-record provenance register](evidence/historical-provenance.md), and the [verification backlog](evidence/verification-gaps.md).
 
 ## Engineering evidence you can inspect
+
+- [December 9 Windows migration evidence](evidence/windows-node-migration-2026-12-09.md) and [The Node Came Back](founder-journal/2026-12-09-the-node-came-back.md) document the interrupted update recovery, package verification and return to green.
 
 - [December 7 community node release](docs/node-runner-community-release-2026-12-07.md) records the verified package identity, first physical 0.1.0 Windows reconstruction through block 378,625 and remaining recovery and third-party acceptance gates. See the [December 8 safety update](docs/node-runner-status-2026-12-08.md) before considering any installation.
 

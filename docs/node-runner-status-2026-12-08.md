@@ -4,6 +4,8 @@
 
 **December 8, 2026 safety update:** Windows Node Runner 0.1.0 is experimental and is not recommended for new installations. Review found incomplete Windows drive isolation and unsafe removal of unrecorded files. If you already installed 0.1.0, do not run its uninstaller or rerun the installer; contact SickB engineering for version-specific guidance. Version 0.1.1 is a private test candidate cleared only for a disposable Windows lab. Native Windows acceptance is pending.
 
+**December 9 follow-up:** [One physical Windows 0.1.3 migration and saved-state recovery succeeded](../evidence/windows-node-migration-2026-12-09.md). This is a later observation, not a public release approval; the withdrawal and limitations below remain in effect. The December 8 record is preserved for provenance.
+
 ## What was demonstrated
 
 The founder's [December 7 installation](node-runner-community-release-2026-12-07.md) reconstructed SickB Chain from genesis and displayed synchronized, history-verified status. That observation remains valid. It was not a comprehensive installer safety or recovery test.

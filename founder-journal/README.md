@@ -8,6 +8,7 @@ For technical documentation and verifiable records, see the [repository overview
 
 | Date | Entry | Subject |
 | --- | --- | --- |
+| 2026-12-09 | [The Node Came Back](2026-12-09-the-node-came-back.md) | Interrupted Windows update, package fallback and saved-state recovery |
 | 2026-12-07 | [Even When Nobody Is Watching](2026-12-07-even-when-nobody-is-watching.md) | Historical Windows node demonstration and participation; installation invitation withdrawn December 8 |
 | 2026-12-06 | [Beyond Holding: Building a Network Worth Participating In](2026-12-06-beyond-holding.md) | Community nodes, overnight recovery, privacy and a path toward validation |
 | 2026-12-04 | [When Cryptography Comes Under Attack, Trust Becomes the Most Valuable Commodity](2026-12-04-cryptography-and-trust.md) | AI, cryptography, exchange breaches, Vault security architecture and digital/human trust |
