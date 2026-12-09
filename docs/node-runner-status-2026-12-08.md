@@ -14,7 +14,7 @@ The founder's [December 7 installation](node-runner-community-release-2026-12-07
 
 Review of 0.1.0 identified Windows host drive access from the WSL environment and an uninstall ownership defect that could remove unrelated files. These are software defects, not findings of malicious behavior. Affected installations require individual guidance; do not use the old uninstaller. The previous invitation for community installations is withdrawn.
 
-## Corrected development candidate
+## Corrected development candidate: December 8 historical record
 
 Version 0.1.1 is not a public replacement release. Founder-directed AI-assisted implementation and a separate AI review workflow corrected identified source-level defects and tested failure paths. Code reports 337 Python tests and 49 subtests passing. The latest reviewer reports 33 focused tests passing and has authorized this exact candidate for controlled disposable Windows testing only. Earlier applicable portable PowerShell tests and simulated collector lifecycle are not native Windows acceptance.
 
@@ -27,4 +27,18 @@ Version 0.1.1 is not a public replacement release. Founder-directed AI-assisted 
 
 Changes include ownership-aware removal, host isolation, current-run shutdown checks, privacy-aware diagnostics, a modeled 540-package Ubuntu inventory and mandatory signed package maintenance before node services start. The source-level findings are distinct from actual Windows runtime results. Public signing, source publication and licensing, native installation/recovery/uninstall tests and outside operator acceptance remain open. No independent human security audit or general installation recommendation is claimed. The source and full review records are private at this date; the identifiers above are provenance, not independently accessible proof.
 
-The next step is practical Windows installation and recovery testing on disposable equipment. Existing chain operations and earlier reconstruction records are separate from this installer review. No new community participation is requested at this stage.
+At the time of the December 8 notice, the next step was practical Windows installation and recovery testing on disposable equipment. Existing chain operations and earlier reconstruction records are separate from this installer review.
+
+## December 9: Windows 0.1.3 identity and next acceptance work
+
+| Candidate identity | Value |
+| --- | --- |
+| Internal source revision | `144a10374b8f59e76d1075609b2ebd5fa8b44e0b` |
+| Unsigned Windows ZIP size | 820,008 bytes |
+| ZIP SHA-256 | `d6aff9da35f41685e9fd20626b5fca94442435104aed53bcce625750a186c453` |
+| Internal review handoff | `51183e98640f7d670843233d3b45869f00d6e0bb` |
+| Physical migration record | [December 9 engineering evidence](../evidence/windows-node-migration-2026-12-09.md) |
+
+The founder-directed migration was performed on the founder's everyday Windows computer, not a disposable VM. The specific experimental migration was authorized by the separate AI review without a verified checkpoint. The successful observed migration is not blanket authorization for destructive tests on that computer or for other operators. The founder subsequently directed distribution of 0.1.3 as an early community release; the website update is separate from engineering acceptance. At the time of this entry the website PR #971 has merged, but live delivery has not been verified in this record. 0.1.0 remains withdrawn. Do not bypass OS security warnings. No general safety guarantee or human audit is implied.
+
+The [physical lifecycle acceptance plan](node-runner-lifecycle-acceptance.md) identifies the remaining evidence needed for fresh installation, restart and ownership-scoped removal. It is a plan, not a record of tests already passed.
