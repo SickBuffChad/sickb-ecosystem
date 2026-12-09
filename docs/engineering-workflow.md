@@ -30,4 +30,6 @@ The [Baht Bus transaction evidence](../evidence/bridge-matched-transfers-2026-11
 
 Independent technical scrutiny and collaboration are welcome, particularly where they can detect mistakes or turn operational experience into knowledge useful to other EVM developers.
 
+The December 8 Node Runner review illustrates why a working demonstration, passing automated tests and separate AI-tool verification are not substitutes for native acceptance or a third-party human audit. See [current Node Runner status](node-runner-status-2026-12-08.md).
+
 No statement in this workflow should be read as a claim that generated code is automatically safe, that all code has been audited, or that private production repositories are available to the public.

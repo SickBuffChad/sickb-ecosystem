@@ -2,11 +2,15 @@
 
 **Engineering record | December 7, 2026 (founder local date; release commits December 8 UTC) | Chain 5016**
 
+**December 8, 2026 safety update:** Windows Node Runner 0.1.0 is experimental and is not recommended for new installations. Review found incomplete Windows drive isolation and unsafe removal of unrecorded files. If you already installed 0.1.0, do not run its uninstaller or rerun the installer; contact SickB engineering for version-specific guidance. Version 0.1.1 is a private test candidate cleared only for a disposable Windows lab. Native Windows acceptance is pending.
+
+[Current status and review findings](node-runner-status-2026-12-08.md). The record below is historical; it does not recommend installing 0.1.0.
+
 ## Release and provenance
 
 SickB published its first Windows community node installer on [Node Lab](https://sickb.io/nodes), with [installation instructions and download](https://sickb.io/nodes/windows). The founder removed the earlier community build and performed a fresh installation from the release workflow on his Windows laptop. The first physical 0.1.0 run reached the local dashboard's synchronized/history-verified state. This is founder-operated evidence, not an independent external acceptance test.
 
-The release brings together the Linux node engine, isolated Windows WSL2 installation, automatic signed-in startup, local My Node dashboard, recovery-state reporting, branded shortcut, ChadBot help and optional Herd Radio. The dashboard and reconstruction need no wallet, token purchase or operator credentials. ChadBot guide reading is wallet-free; optional conversations on SickB Social are public and require sign-in. No diagnostics or node telemetry are automatically attached to that handoff.
+The release brings together the Linux node engine, dedicated Windows WSL2 installation (isolation defects subsequently identified), automatic signed-in startup, local My Node dashboard, recovery-state reporting, branded shortcut, ChadBot help and optional Herd Radio. The dashboard and reconstruction need no wallet, token purchase or operator credentials. ChadBot guide reading is wallet-free; optional conversations on SickB Social are public and require sign-in. No diagnostics or node telemetry are automatically attached to that handoff.
 
 | Release identity | Value |
 | --- | --- |
@@ -24,7 +28,7 @@ The release brings together the Linux node engine, isolated Windows WSL2 install
 | Public SickB comparison RPC | https://rpc-mainnet.sickb.io |
 | Nitro image digest | `sha256:0c0073bd312a2d14fbc6482056c07e9b66d4600ee2f01ab9f5e12e2190bb4317` |
 
-The release team independently reconstructed the ZIP from pinned Git source and matched both the byte count and SHA-256 before website integration. The final runner CI reported seven green checks, including 206 Linux node tests and 181 Windows tests. One earlier startup test failed intermittently; six local reruns passed and all final checks passed on a new empty commit with unchanged package content. Automated Windows tests use a stand-in WSL executable and real shortcuts; they are not equivalent to physical hardware testing. The final website build passed. The package is unsigned; verify its official source and checksum, and do not disable Windows security or bypass organizational policy. Private source and CI artifacts are not attached here. The public download can be hashed independently.
+The release team independently reconstructed the ZIP from pinned Git source and matched both the byte count and SHA-256 before website integration. The final runner CI reported seven green checks, including 206 Linux node tests and 181 Windows tests. One earlier startup test failed intermittently; six local reruns passed and all final checks passed on a new empty commit with unchanged package content. Automated Windows tests use a stand-in WSL executable and real shortcuts; they are not equivalent to physical hardware testing. The final website build passed. The package is unsigned; verify its official source and checksum, and do not disable Windows security or bypass organizational policy. Private source and CI artifacts are not attached here. A matching historical package hash identifies the bytes, not their safety.
 
 ## Physical installation
 
@@ -75,14 +79,14 @@ The final supervisor is designed to perform a controlled stop after FOLLOWING an
 
 ## What this changes and what it does not
 
-A community member can now attempt a clean, credential-free reconstruction with the same publicly distributed package and public read services used by the founder. This gives external operators a practical path to reproduce the result, compare their local history and report discrepancies without trusting only a block explorer. The public DAS is a retrieval service for historical payloads, not an additional committee member. It remains an availability dependency, with parent-chain commitments constraining accepted data. The public reference comparison is a cross-check, not the source of local execution history.
+The release originally offered a clean, credential-free reconstruction path using the package and public read services used by the founder. New installs are now discouraged. This gives external operators a practical path to reproduce the result, compare their local history and report discrepancies without trusting only a block explorer. The public DAS is a retrieval service for historical payloads, not an additional committee member. It remains an availability dependency, with parent-chain commitments constraining accepted data. The public reference comparison is a cross-check, not the source of local execution history.
 
 The engineering evidence spans the November incident, [16 reconciled parent-chain recovery receipts](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md), December 3 genesis reconstruction, [December 6 V3 overnight recovery](node-lab-overnight-recovery-2026-12-06.md), and the December 7 public installer. It is now possible to build on dated, reproducible checkpoints instead of starting each experiment from an undocumented state.
 
 Next evidence to collect:
 
 1. Verified persisted-state checkpoint, normal Windows restart, retained state without genesis reset, both matching verification checks and original V3 health.
-2. A clean installation by an external operator using the published package, with redacted status and constructive feedback.
+2. Controlled physical testing of the corrected 0.1.1 candidate before any new external installation invitation.
 3. Wider operating-system, sleep, network failure, disk-full and power-loss tests; signed distribution and supported public Linux release evaluation.
 4. Refresh ChadBot's stored reference material after publication; verify the public assistant against actual user questions without exposing diagnostics.
 5. Investigate optional private-by-default participation, low-resource read-only monitoring and assertion verification. Full nodes, watchers, DA operators and active validators are separate roles. Any active validation or dispute participation requires a protocol configuration, permission and security review.

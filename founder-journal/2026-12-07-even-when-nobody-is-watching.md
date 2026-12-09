@@ -2,6 +2,10 @@
 
 **Founder's Journal | December 7, 2026**
 
+**December 8, 2026 safety update:** Windows Node Runner 0.1.0 is experimental and is not recommended for new installations. Review found incomplete Windows drive isolation and unsafe removal of unrecorded files. If you already installed 0.1.0, do not run its uninstaller or rerun the installer; contact SickB engineering for version-specific guidance. Version 0.1.1 is a private test candidate cleared only for a disposable Windows lab. Native Windows acceptance is pending.
+
+[Current engineering status](../docs/node-runner-status-2026-12-08.md). The dated entry below is retained as a historical record; the original invitation is withdrawn.
+
 Tonight I released the first community installer for SickB Chain.
 
 I have been working on this for several days with ChatGPT, Claude Code, Claude and Codex. I wanted to take what I had running on my own machines and make it something another person could install without knowing how to run a blockchain node. That was a lot harder than getting it to run for myself.
@@ -20,8 +24,6 @@ I have talked about community participation for a long time. Now there is someth
 
 The technology has changed considerably since SickB started. What I stand for as its founder has not. How things are done matters to me. Even when nobody is watching.
 
-If you have a Windows computer and a little time, I would appreciate your help.
-
-https://sickb.io/nodes
+*The original invitation to install the Windows node is withdrawn as of December 8, 2026. Please do not start a new installation.*
 
 [Engineering record and what remains to be verified](../docs/node-runner-community-release-2026-12-07.md)

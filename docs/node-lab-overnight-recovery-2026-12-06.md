@@ -2,7 +2,7 @@
 
 **Engineering evidence report | December 6, 2026 | Chain 5016**
 
-**Subsequent update:** [December 7 Windows community release](node-runner-community-release-2026-12-07.md) documents the public installer, later physical restart finding from the earlier community pilot and successful fresh 0.1.0 reconstruction. The V3 observations and limitations below are retained as of December 6.
+**Subsequent update:** [December 7 Windows community release](node-runner-community-release-2026-12-07.md) documents the public installer, later physical restart finding from the earlier community pilot and successful fresh 0.1.0 reconstruction. The V3 observations and limitations below are retained as of December 6. See the [December 8 Node Runner safety update](node-runner-status-2026-12-08.md) for current installation guidance.
 
 ## Result and provenance
 
