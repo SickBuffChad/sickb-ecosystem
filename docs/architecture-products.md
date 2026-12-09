@@ -53,7 +53,7 @@ No hostnames for nonpublic nodes, machine access instructions, signing configura
 | Social | Live website | Wallet-linked posts, profiles, discovery and interactions | Does not imply established mass adoption |
 | Android Product Zero | Google Play internal testing | Mobile access to Social and related onchain workflows | General Play production release not claimed |
 | ChadBot | V3 functionality implemented; Node Lab help guides and public Social handoff released | Community history, memory, web research, read-only chain context and node guidance | No private support or automatic diagnostic upload; stored guide refresh and live assistant QA remain separate |
-| Community Node Runner | Windows 0.1.0 publicly distributed; Linux founder-operated demonstration | Local full-node reconstruction, monitoring and published-history comparison | No third-party acceptance, active validation or public My Herd pairing claimed |
+| Community Node Runner | Windows 0.1.0 historical demonstration; new installs discouraged. [0.1.1 controlled-lab candidate](node-runner-status-2026-12-08.md); Linux founder-operated demonstration | Local full-node reconstruction, monitoring and published-history comparison | No third-party acceptance, active validation or public My Herd pairing claimed |
 | Explorer and governance | Explorer available; governance still evolving | Network inspection and a framework for future stewardship | Planned DAO reserve custody is not presented as complete |
 
 ## Bridge and Vault trust boundaries

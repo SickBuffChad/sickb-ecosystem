@@ -6,6 +6,10 @@ This repository is the **current official engineering documentation and public t
 
 Project lead: **Joshua Spoehr, Owner and Founder of SickB Digital LLC, Systems Architect, Developer and Infrastructure Operator**. SickB has been self-funded and developed with AI assistance beginning with GPT-4, under Joshua's direction and testing. His GitHub contribution activity was reported as **2,561 contributions for the preceding year on November 25, 2026**. This is a founder-provided GitHub activity figure, not a commit count or a count of deployed changes. Ethereum, Arbitrum and Offchain Labs provided the technology on which SickB Chain was built.
 
+**December 8, 2026 safety update:** Windows Node Runner 0.1.0 is experimental and is not recommended for new installations. Review found incomplete Windows drive isolation and unsafe removal of unrecorded files. If you already installed 0.1.0, do not run its uninstaller or rerun the installer; contact SickB engineering for version-specific guidance. Version 0.1.1 is a private test candidate cleared only for a disposable Windows lab. Native Windows acceptance is pending.
+
+[Current Node Runner status and limitations](docs/node-runner-status-2026-12-08.md).
+
 ## Start here: five areas
 
 | Area | First document | What you will find |
@@ -24,7 +28,7 @@ A developer unfamiliar with SickB can follow the [independent developer review g
 | --- | --- |
 | SickB Chain | Live since June 3, 2026. Arbitrum Orbit AnyTrust L3, chain ID 5016, parented to Arbitrum One |
 | Infrastructure | Founder-operated Ethereum Reth and Lighthouse nodes, Arbitrum One Nitro node, SickB sequencer and AnyTrust services |
-| Community Node Runner | Windows 0.1.0 public at [Node Lab](https://sickb.io/nodes); founder's final release installation reconstructed and verified published history. Linux demonstrated; public Linux distribution and external operator acceptance pending |
+| Community Node Runner | Windows 0.1.0 reconstructed published history on the founder's laptop; new installations discouraged after review. 0.1.1 is a controlled-lab candidate only. Linux demonstrated; external acceptance pending |
 | Baht Bus Bridge | Mainnet Ethereum to SickB asset routes in both directions for SICKB, WETH and USDC; supported flows incorporate gSICKB sponsorship |
 | SickB DEX | Mainnet trading and swap interfaces |
 | SickPad | Deployed founder-launch infrastructure; general third-party adoption should not be assumed |
@@ -72,7 +76,7 @@ Read the [founding history](docs/history.md), the [original-record provenance re
 
 ## Engineering evidence you can inspect
 
-- [December 7 community node release](docs/node-runner-community-release-2026-12-07.md) records the verified package identity, first physical 0.1.0 Windows reconstruction through block 378,625 and remaining recovery and third-party acceptance gates. Install from [SickB.io](https://sickb.io/nodes/windows).
+- [December 7 community node release](docs/node-runner-community-release-2026-12-07.md) records the verified package identity, first physical 0.1.0 Windows reconstruction through block 378,625 and remaining recovery and third-party acceptance gates. See the [December 8 safety update](docs/node-runner-status-2026-12-08.md) before considering any installation.
 
 - [December 6 Node Lab overnight recovery](docs/node-lab-overnight-recovery-2026-12-06.md) records the founder's V3 laptop lid-resume test, 1,031 published blocks recovered and limitations. See also [December 3 genesis reconstruction](docs/independent-mainnet-reconstruction-2026-12-03.md).
 
@@ -96,7 +100,7 @@ Market capitalization is not corporate funding, bridge locked value, protocol re
 | Mainnet explorer | [SickB Scan](https://sickb.io/explorer), labeled SickB Chain mainnet, chain ID 5016 |
 | Ethereum lockbox, chain 1 | [0x86734D2fc365231b8502254e08aE635Ae949DA0A](https://etherscan.io/address/0x86734D2fc365231b8502254e08aE635Ae949DA0A) |
 | Main product | [sickb.io](https://sickb.io) |
-| Community node installer | [Windows 0.1.0](https://sickb.io/nodes/windows) |
+| Community node status | [Current testing and safety notice](docs/node-runner-status-2026-12-08.md) |
 | Ethereum asset bridge | [sickb.io/bridge](https://sickb.io/bridge) |
 | Developer contract list | [Chain-specific mainnet references](docs/developer-start.md#contracts-and-supported-assets) |
 

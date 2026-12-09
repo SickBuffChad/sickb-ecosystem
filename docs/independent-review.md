@@ -47,7 +47,7 @@ This list orders existing documentation gaps; it does not add product features o
 
 ## Community node reproduction
 
-An external Windows operator can now follow [the public installer guide](https://sickb.io/nodes/windows) and compare the observed behavior with the [0.1.0 release record](node-runner-community-release-2026-12-07.md). Check the package checksum, reconstruction state, historical checkpoint and safe hash; record failures as well as successes. This is a separate operator's local execution test, not proof of active validation or an audit. Never share raw diagnostics publicly.
+The [0.1.0 historical release record](node-runner-community-release-2026-12-07.md) documents founder-operated reconstruction. New installations are not requested. Review the [current safety and testing status](node-runner-status-2026-12-08.md) instead. Version 0.1.1 has controlled-lab authorization only; an external operator test is not yet established. Never share raw diagnostics publicly.
 
 ## Small daily documentation sessions
 
