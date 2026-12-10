@@ -25,18 +25,6 @@ Branch: creative/inevitable in SickBuffChad/sickb-ecosystem. Directory: creative
 6. Prototype HERD SPECTRUM separately using cleared audio and sanitized recorded telemetry; test independent clocks, stale state and replay behavior. No production integration until approved.
 7. Review rights/consent for public release, including synchronization/master recording rights and contributor artwork. Store raw footage/audio outside public Git.
 
-## 2026-12-09 | HERD SPECTRUM prototype (Fable)
-
-Branch `experiment/herd-spectrum`, commit `95c9b68`, folder `creative/inevitable/herd-spectrum/`. Not merged here. Open `herd-spectrum.html` to play it. [Source and README](https://github.com/SickBuffChad/sickb-ecosystem/tree/experiment/herd-spectrum/creative/inevitable/herd-spectrum)
-
-Completed: a standalone page with an LED spectrum driven by a real FFT, a block lane driven by observations on their own clock, the Three Heartbeats motif, and LIVE, REPLAY and labeled DEMO modes. REPLAY plays all six A22 sequences under the clock rules in EVIDENCE-AND-REPLAY.md. Order-only sequences are captioned "REPLAY · observed sequence · editorial timing". Audio is a track the page synthesizes, or a local file read in the browser. Existing source consulted: Node Lab ambient spectrum, sync progress, Herd Radio and the My Node page. No private code, status schema, soundtrack, envelope or footage is in the branch.
-
-Evidence: `node test-core.mjs` passes 16 checks, among them the five review cases (December 6 at 1x with and without audio; audio over a gap; December 3 at 1x and 128x with a seek back; the final 0.1.0 and migration frames; fresh install to the 104,391 reset). The embedded fixture equals A22 at `52dcce3` value for value. Headless Chrome on Linux: no console errors, all six tracks load, a local WAV and a local JSONL recording load, LIVE works against a mock JSON-RPC on localhost. Observed results per case are in the README.
-
-Did not happen: nobody has listened to it or watched it play; no browser other than headless Chrome; LIVE was never pointed at a SickB node or the public RPC; no video was exported; the storyboard cue sheet uses the proposed times, not measured ones.
-
-Blockers: none for review. Next action: independent review of `95c9b68` against the five cases, then Joshua's creative pass on look, colors and the heartbeat motion.
-
 ### Shared working agreement
 Joshua owns creative direction. ChatGPT Creative Lab coordinates storyboard and asset recovery; engineering ChatGPT, Fable and Codex may independently read and contribute as authorized. Read these five files and current branch head first; recover existing work, avoid redoing it. Commit cohesive changes to creative/inevitable only, update this log with date, actual completed work, evidence/asset IDs, outstanding blockers and next action; include commit references where helpful. Coordinate concurrent changes through normal Git review, no force pushes, no main merges or production deployment without explicit owner approval. No recurring background action is implied: make checkpoints during active work sessions. A public branch is not private storage; use approved off-repo transfers for source media. Do not publish copyrighted audio, private footage, private data or sensitive implementation information. Never mark a generated clip, visual inspection or live engineering result complete unless it actually happened.
 
@@ -58,3 +46,15 @@ All five workspace documents recovered from branch. Original source media bytes 
 The cut is a motion rough assembly, not finished character animation: audio-driven movement and symbolic heartbeats, real recovered moving clips, archive excerpts, ChadBot original GIF and a 30-band offline FFT spectrum from the master. The final reveal uses actual recorded node screen, with replay label. It does NOT yet use Fable's engine or a verified block-event replay rail; no synthetic block counts added. ChadBot call currently appears as text; original spoken voice and vocal phoneme lip-sync remain unproduced. Intermediate cues remain provisional, not exact vocal alignment. Travel imagery is from previous creative footage, not verified as April 2025 hotel trip footage. Closing ETHDenver and Thailand remain aspirations.
 
 Next film revision: founder reviews the actual cut and confirms original buffalo; recover missing 2025 vacation/hotel footage and actual migration receipt images, replace weak placeholder compositions with animated performances; integrate Fable's renderer and Codex's cleared recorded telemetry, add original ChadBot voice timed to confirmed crowd-address cue. Keep master continuity. No further generic concept imagery or storyboard-only deliverable. Film audio and private originals must remain outside public repository; public release requires rights and consent.
+
+## 2026-12-09 | HERD SPECTRUM prototype (Fable)
+
+Branch `experiment/herd-spectrum`, commit `95c9b68`, folder `creative/inevitable/herd-spectrum/`. Not merged here. Open `herd-spectrum.html` to play it. [Source and README](https://github.com/SickBuffChad/sickb-ecosystem/tree/experiment/herd-spectrum/creative/inevitable/herd-spectrum)
+
+Completed: a standalone page with an LED spectrum driven by a real FFT, a block lane driven by observations on their own clock, the Three Heartbeats motif, and LIVE, REPLAY and labeled DEMO modes. REPLAY plays all six A22 sequences under the clock rules in EVIDENCE-AND-REPLAY.md. Order-only sequences are captioned "REPLAY · observed sequence · editorial timing". Audio is a track the page synthesizes, or a local file read in the browser. Existing source consulted: Node Lab ambient spectrum, sync progress, Herd Radio and the My Node page. No private code, status schema, soundtrack, envelope or footage is in the branch.
+
+Evidence: `node test-core.mjs` passes 16 checks, among them the five review cases (December 6 at 1x with and without audio; audio over a gap; December 3 at 1x and 128x with a seek back; the final 0.1.0 and migration frames; fresh install to the 104,391 reset). The embedded fixture equals A22 at `52dcce3` value for value. Headless Chrome on Linux: no console errors, all six tracks load, a local WAV and a local JSONL recording load, LIVE works against a mock JSON-RPC on localhost. Observed results per case are in the README.
+
+Did not happen: nobody has listened to it or watched it play; no browser other than headless Chrome; LIVE was never pointed at a SickB node or the public RPC; no video was exported; the storyboard cue sheet uses the proposed times, not measured ones.
+
+Blockers: none for review. Next action: independent review of `95c9b68` against the five cases, then Joshua's creative pass on look, colors and the heartbeat motion.
