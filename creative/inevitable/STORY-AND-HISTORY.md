@@ -36,3 +36,10 @@ Thailand: back to where it all began.
 From the Mekong to Mainnet.
 
 This is a love letter to the SickB journey, not a token advertisement. Let existing history and music speak. The engineering becomes the performance.
+
+## Before the meme: founder recollections, clarified December 9
+March 2023 was the founder's first Thailand trip (Bangkok and Pattaya). A street-food conversation about a family's healthy buffalo in Isaan became a shared joke and later a source of inspiration. This personal memory is distinct from the pre-existing internet meme about a sick buffalo. The original photo is reportedly on an old phone and has not been recovered. Do not identify the private individual or represent recreated visuals as documentary footage.
+
+April 2024: the founder recalls his first Songkran, VIP attendance at S2O and seeing Armin van Buuren live. The earlier session corrected the year from 2025 to 2024. Music and Thailand were part of his life before SickB. January 2025: the meme/token began. April–May 2025: a separate Thailand trip coincided with the voluntary migration to Ethereum. Building a blockchain was not the intention at the time; preserving what had started was the decision. December 2025: the lost phone later informed the Vault concept. 2026: creation and persistence. 2027: the hoped-for connection with other builders at ETHDenver and a return to Thailand.
+
+Film goal: an invitation to the people who remember the original meme, as well as new collaborators. The female buffalo's thought “SEND SICKB” connects her past and present; it is not a request to buy tokens. The founder proposes inviting RRRRR to contribute character art and animation over the coming months. This is an invitation, not confirmed participation or an announced event appearance.
