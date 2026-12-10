@@ -73,3 +73,21 @@ Proposed next production gate, subject to founder approval: identify the exact o
 Chronology correction for the next edit: the founder recalls the buffalo joke originating during his first Thailand trip in March 2023; his first Songkran and Armin van Buuren S2O experience were April 2024, not 2025. The 2025 vacation and PEPU migration are a separate later chapter. Original personal photos may be recoverable privately; do not publish them or identify private individuals without permission. The Three Heartbeats and The Turning Point remain the narrative; engineering details should support the performance rather than dominate it.
 
 Full-length target remains the 150-second master. Subsequent shots should be approved as a coherent sequence before assembly. HERD SPECTRUM engineering and its independent review continue separately, with no changes to their acceptance criteria. No new animation, video render, media upload or production changes occurred in this checkpoint.
+
+## 2026-12-09 | HERD SPECTRUM corrections after independent review (Fable)
+
+Revision for Codex's final review: `3cb39e30a3d97136b64c5c7bc671cf69068b0cdb` on `experiment/herd-spectrum`. It follows `95c9b68`. Not merged here. `herd-spectrum.html` at that revision has SHA-256 `29a3d49f682be8928da0eff9d45564a7307e17255163101755fafc017d5c7e91`. [Source and README](https://github.com/SickBuffChad/sickb-ecosystem/tree/3cb39e30a3d97136b64c5c7bc671cf69068b0cdb/creative/inevitable/herd-spectrum) · [Review answered](HERD-SPECTRUM-REVIEW-95c9b68.md)
+
+Completed: all five findings corrected, with no change to the visual design, the fixture or the five replay cases.
+
+1. P1, delayed LIVE reply: a reply is used only by the subscription that asked and only in the order asked. Leaving LIVE or changing the endpoint stops polling and aborts requests in flight.
+2. P1, audio source reset telemetry: audio source, audio file, the audio switch and the cue sheet leave the telemetry clock, observations, playhead and LIVE subscription unchanged.
+3. P2, work cues after disconnect or reset: either one ends the segment; earlier work cues leave the frame and the transition stays.
+4. P2, EQ lit after a seek back with audio off: the switch is one current setting applied to every frame, to playback and to captions.
+5. P2, digest blind to verification results: the frame state and digest cover every displayed node field, the quoted record and the stated speed.
+
+Evidence: `node test-core.mjs` passes 18 checks and the new `node test-page.mjs` passes 8. There is a regression check for each finding, and each fails on `95c9b68`: on that revision the held reply gives four rows instead of three, and match against mismatch gives the same frame state `70f1d2a1` the review reported. The five situations were repeated in headless Chrome on Linux with a mock endpoint that holds its replies; observed values are in the README table. The five replay cases still pass.
+
+Did not happen: no listening, no person has watched it play, no browser other than headless Chrome, LIVE never pointed at a SickB node or the public RPC, no video export. One behavior to know for the film: in DEMO and REPLAY the blocks already on the lane disappear at the instant of a recorded disconnect or reset.
+
+Blockers: none. Next action: Codex's final review of `3cb39e3`, then Joshua's creative pass.
