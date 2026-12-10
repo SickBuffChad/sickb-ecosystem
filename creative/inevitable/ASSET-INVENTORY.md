@@ -49,3 +49,22 @@ Previously inventoried website candidate artwork: public/images/brand/1.jpg thro
 - [Founder journal](../../founder-journal/README.md).
 
 Do not upload raw receipts containing private wallet rosters or personal data; use published evidence or approved sanitized crops. No assets generated or imported into this public branch at establishment.
+
+## 2026-12-09 | Film production recovery
+The following original library files were recovered as actual bytes and inspected locally. They remain off public Git. A03 is improved but not closed: `split_buffalo_images_5_files.zip` contains one actual image, `001.png` (1804×2048 RGBA), an archived five-character sheet including a pink-clad female buffalo and a Thailand traveler. The female is a provisional protagonist pending founder confirmation of the exact original design. No new character generated. A06 mic-drop GIF was recovered and used (9 frames); A05, A08, A09 and the Neon SICKB Buffalo Badge were also recovered and visually inspected. The full server meme-bank media collection remains unavailable.
+
+| Source recovered | Private rough cut use |
+| --- | --- |
+| sickb_herd_radio_human_story_v2.mp4 | 00:19–00:26 and 02:22–end; archived travel footage, date unverified |
+| SickB_Where_We_Started.mp4 | 00:26–00:33 and 00:41–00:48; prior promotional footage, not a migration receipt |
+| Archived female buffalo from 001.png | 00:04–00:19, 00:33–00:41, 00:48–01:00; motion compositing, not phoneme lip-sync |
+| sickb_herd_radio_takeoff_montage.mp4 | 00:54–01:00; existing product imagery |
+| SickB_Vault_Trade_and_Share_Mobile.mp4 | 01:00–01:14; existing Social and Vault recording |
+| SickB_Everything_Orbits.mp4 | 01:14–01:23; existing ecosystem promo |
+| SickB_Putting_In_The_Work_v2.mp4 | 01:23–01:36; archived reconstruction promo |
+| 1772.mp4 | 01:36–01:44 and 01:52.5–02:12; recovered node display recording |
+| Sick Buffalo Mic Drop Sequence.gif | 01:44–01:52.5; existing character animation |
+| sickb_node_lab_take_flight_60s.mp4 | 02:12–02:22; prior Node Lab promo |
+| messages42.zip | Recovered historical archive HTML; actual message #26694 and #28387 read privately, short anonymized excerpts used at 00:26–00:48 |
+
+Also recovered and visually sampled `1766.mp4`, `1767.mp4`, `1784.mp4`, `1693.mp4`, `VID_20261208_004539_219.mp4`, `1620.mp4`, `SickB_Did_You_Forget_Trailer.mp4`, `SickB_All_Roads_DJ_Mix.mp4`, and `SickB_Lit_The_Match.mp4`. Some contain old price-oriented material or previous text-heavy edits and were not selected. `SickB_ChadBot_Memes.zip` contains two existing artwork files, not the full meme bank. The original April 2025 hotel/vacation clips, exact initial character, migration receipt media, and clean source telemetry remain recovery priorities. No raw archive, media, audio, or private file URLs are committed.
