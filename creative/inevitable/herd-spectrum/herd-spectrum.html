@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herd Spectrum</title>
+<meta name="claude:search" content="Herd Spectrum is an experimental SickB audiovisual engine. A 1990s LED spectrum analyzer is driven by the real frequencies of a built-in synthesized track or a local audio file, while blocks enter from the right from node telemetry in LIVE, REPLAY or clearly labeled DEMO mode. REPLAY plays the six published Node Runner observation sequences. Three symbolic heartbeat lines grow into the spectrum. Dark neon console, music visualizer, blockchain block stream, deterministic replay for video.">
+<style>
+/* Plan: one dark SickB console. Canvas stage on top (the performance), controls below (the desk). */
+:root{color-scheme:dark;--void:#0b0416;--deep:#090610;--cyan:#25f4ee;--violet:#a855f7;--pink:#ff2e85;--amber:#ffd264;--green:#42e68a;--muted:#9a8eb0;--text:#f0ebeb;
+--sans:'AzoSansTest-Regular','Segoe UI',system-ui,sans-serif;--mono:'AzoMonoTest-Regular',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--void);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1320px;margin:auto;padding:14px 16px 30px;display:grid;gap:12px}
+.stage{border:1px solid #25f4ee55;border-radius:12px;background:var(--deep);overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.banner{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-top:1px solid #ffffff14;font-size:12px;color:#d5cddd}
+.banner strong{font-family:var(--mono);letter-spacing:.08em}.banner [data-mode=DEMO]{color:var(--pink)}.banner [data-mode=REPLAY]{color:var(--amber)}.banner [data-mode=LIVE]{color:var(--green)}
+</style>
+<div class="wrap">
+<div class="stage"><canvas id="cv" width="1280" height="720" role="img" aria-label="Herd Spectrum stage: heartbeat lines, LED spectrum analyzer and block stream"></canvas>
+<div class="banner" id="banner" role="status"><strong id="b-mode" data-mode="DEMO">DEMO</strong><span id="b-text">Synthetic telemetry. Not verification evidence.</span></div></div>
+
+<style>
+.desk{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{border:1px solid #a855f744;border-radius:12px;background:radial-gradient(ellipse at 25% 0%,#a855f719,transparent 60%),var(--void);padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}
+.card h2{margin:0;font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid #25f4ee66;border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 14px;cursor:pointer;font-family:var(--mono);letter-spacing:.06em}
+.seg button[aria-pressed=true]{background:var(--cyan);color:#08020e;font-weight:700}
+.btn{border:1px solid #25f4ee66;background:#25f4ee12;color:var(--cyan);border-radius:7px;padding:7px 11px;cursor:pointer}
+.btn.go{background:var(--cyan);color:#08020e;font-weight:700;min-width:84px}
+select,input[type=text],input[type=number]{background:#110a20;border:1px solid #a855f766;border-radius:7px;padding:7px 8px;max-width:100%;min-width:0}
+input[type=text]{flex:1 1 180px}input[type=range]{accent-color:var(--cyan);flex:1 1 120px;min-width:0}input[type=file]{max-width:100%;font-size:12px}
+label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+.note{margin:0;font-size:12px;color:var(--muted)}.note b{color:#d5cddd;font-weight:400}
+.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:#d5cddd;margin:0}
+[hidden]{display:none!important}
+</style>
+<div class="desk">
+<section class="card" aria-labelledby="h-mode"><h2 id="h-mode">MODE AND TRANSPORT</h2>
+<div class="row"><div class="seg" role="group" aria-label="Mode"><button type="button" id="m-live" aria-pressed="false">LIVE</button><button type="button" id="m-replay" aria-pressed="false">REPLAY</button><button type="button" id="m-demo" aria-pressed="true">DEMO</button></div>
+<button type="button" class="btn go" id="play">Play</button></div>
+<div class="row" id="seek-row"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span class="mono" id="clock">0:00.0</span></div>
+<div class="row"><label><input type="checkbox" id="reduced"> Reduced motion</label><label>Heartbeat cues <select id="cues"><option value="demo">Built-in track</option><option value="story">Storyboard proposal</option><option value="none">None</option></select></label></div>
+<p class="note" id="mode-note"></p></section>
+
+<section class="card" aria-labelledby="h-audio"><h2 id="h-audio">AUDIO, DRIVES THE EQ ONLY</h2>
+<div class="row"><label><input type="checkbox" id="audio-on" checked> Audio on</label><label>Volume <input type="range" id="vol" min="0" max="100" value="70"></label></div>
+<div class="row"><label>Source <select id="audio-src"><option value="synth">Herd Signal (synthesized in this page)</option><option value="file">Local audio file</option></select></label>
+<input type="file" id="audio-file" accept="audio/*,video/mp4,video/webm" hidden aria-label="Local audio file"></div>
+<p class="note" id="audio-note"></p></section>
+
+<section class="card" aria-labelledby="h-node"><h2 id="h-node">NODE TELEMETRY, DRIVES THE BLOCKS ONLY</h2>
+<div id="node-demo"><p class="note"><b>Simulated.</b> A seeded script: catch-up, following, a lost connection, a height reset. Heights are invented.</p></div>
+<div id="node-replay" hidden><div class="row"><label>Recording <select id="rec"></select></label></div>
+<div class="row" id="speed-row"><label>1 second shows <input type="number" id="speed" min="1" max="100000" value="1" style="width:90px"> recorded seconds</label></div>
+<div class="row" id="step-row" hidden><label>Each observation holds <input type="number" id="step" min="1" max="60" value="8" style="width:70px"> seconds (editorial timing)</label></div>
+<div class="row"><label>Or a local recording <input type="file" id="rec-file" accept=".jsonl,.json,.txt"></label></div></div>
+<div id="node-live" hidden><div class="row"><select id="live-kind" aria-label="Endpoint kind"><option value="rpc">JSON-RPC (eth_blockNumber)</option><option value="status">Sample JSON (herd-spectrum-sample/1)</option></select><input type="text" id="live-url" placeholder="https://… read-only endpoint you may use" aria-label="Endpoint address"><button type="button" class="btn" id="live-go">Connect</button></div></div>
+<p class="note" id="node-note"></p></section>
+
+<section class="card" aria-labelledby="h-replay"><h2 id="h-replay">FRAMES AND DETERMINISM</h2>
+<div class="row"><button type="button" class="btn" id="f-prev" aria-label="Previous frame">◀ frame</button><button type="button" class="btn" id="f-next" aria-label="Next frame">frame ▶</button><button type="button" class="btn" id="verify">Verify replay</button><button type="button" class="btn" id="png">Save frame</button></div>
+<p class="mono" id="frame-info">frame 0</p><p class="note" id="verify-note">In REPLAY and DEMO every frame is computed from the frame number alone. Verify renders the whole timeline twice and compares.</p></section>
+</div>
+<p class="note">Experimental. Heartbeat lines are symbolic and measure nothing. Music changes how things look, never a counter. No audio is read from Spotify or any embedded player.</p>
+</div>
+
+<!-- Verbatim copy (minified) of creative/inevitable/replay/node-runner-observations.json. test-core.mjs fails if the two differ. -->
+<script type="application/json" id="hs-fixture">{"format_version":1,"mode":"REPLAY","chain_id":5016,"source_repository":"SickBuffChad/sickb-ecosystem","source_revision":"d2526dd13adf99caf077d01e4e50b426dd396ee5","sources":{"reconstruction":"docs/independent-mainnet-reconstruction-2026-12-03.md","overnight":"docs/node-lab-overnight-recovery-2026-12-06.md","release":"docs/node-runner-community-release-2026-12-07.md","migration":"evidence/windows-node-migration-2026-12-09.md","lifecycle":"evidence/windows-node-lifecycle-2026-12-09.md","buffabull":"evidence/genesis-block-10-readback-2026-12-09.md"},"tracks":[{"id":"dec03-genesis-reconstruction","source":"reconstruction","section":"Observed timeline","clock":"recorded","observations":[{"observed_at":"2026-12-03T19:41:01.018Z","event":"nitro_started"},{"observed_at":"2026-12-03T19:41:02.105Z","event":"genesis_initialization_began"},{"observed_at":"2026-12-03T19:41:02.113Z","event":"genesis_written","local_height":0},{"observed_at":"2026-12-03T19:41:05.170Z","event":"inbox_tracker","batch_count":1,"message_count":1},{"observed_at":"2026-12-03T20:24:45.616Z","event":"inbox_tracker","batch_count":1511,"message_count":111118,"parent_height":505164963},{"observed_at":"2026-12-03T20:24:46.618Z","event":"block_created","local_height":111117},{"observed_at":"2026-12-03T20:37:15.557Z","event":"da_retrieval_timeout"},{"observed_at":"2026-12-03T20:43:08.805Z","event":"parent_header_request_timeout"},{"observed_at":"2026-12-03T21:00:50.964Z","event":"controlled_shutdown_started"},{"observed_at":"2026-12-03T21:00:51.367Z","event":"nitro_restarted"},{"observed_at":"2026-12-03T21:00:54.333Z","event":"saved_block_loaded","local_height":111117},{"observed_at":"2026-12-03T21:40:38.970Z","event":"inbox_tracker","batch_count":1527,"message_count":306979,"parent_height":522550529},{"observed_at":"2026-12-03T21:40:39.628Z","event":"block_created","local_height":111118},{"observed_at":"2026-12-03T21:49:08.911Z","event":"inbox_tracker","batch_count":2113,"message_count":366397},{"observed_at":"2026-12-03T21:49:09.510Z","event":"inbox_tracker","batch_count":2114,"message_count":366507,"parent_height":529875646},{"observed_at":"2026-12-03T21:49:11.390Z","event":"inbox_tracker","batch_count":2115,"message_count":366674,"parent_height":529890135},{"observed_at":"2026-12-03T21:49:12.392Z","event":"block_created","local_height":366673}]},{"id":"dec06-lid-resume","source":"overnight","section":"Result and provenance","clock":"recorded","observations":[{"observed_at":"2026-12-06T12:18:10-06:00","state":"Connection unavailable","local_height":374308,"published_blocks_remaining":1031,"parent_connection":"Lost"},{"observed_at":"2026-12-06T12:18:27-06:00","state":"Catching up","local_height":374308,"published_blocks_remaining":1031,"parent_connection":"OK"},{"observed_at":"2026-12-06T12:19:00-06:00","state":"Published history verified","local_height":375339,"published_blocks_remaining":0,"parent_connection":"OK","reference_latest_height":375406}]},{"id":"dec07-windows-fresh-install","source":"release","section":"Reconstruction observations","clock":"order_only","observations":[{"observed_at":null,"local_height":10,"reference_latest_height":378605,"display_percent":"0.00","state":"Starting"},{"observed_at":null,"local_height":11054,"reference_latest_height":378612,"display_percent":"2.92","state":"Reconstructing"},{"observed_at":null,"local_height":111117,"reference_latest_height":378625,"display_percent":"29.35","state":"Reconstruction, watching for advancement","seconds_since_last_advance":178},{"observed_at":null,"local_height":258010,"reference_latest_height":378629,"display_percent":"68.14","state":"Reconstructing","reported_window":{"seconds":16,"local_height_delta":8506,"processed_batch_delta":38}},{"observed_at":null,"local_height":378625,"reference_latest_height":378638,"display_percent":"100.00","state":"FOLLOWING; synchronized, history verified","safe_coverage":"covered","safe_hash_status":"match","checkpoint_306978_status":"match"}]},{"id":"dec09-migration","source":"migration","section":"Local dashboard observations","clock":"order_only","observations":[{"observed_at":null,"local_height":380497,"reference_latest_height":381350,"display_percent":"99.78","state":"Recovering from saved state","safe_coverage":"catching_up","safe_hash_status":"not_yet_verified","checkpoint_306978_status":"match"},{"observed_at":null,"local_height":381279,"reference_latest_height":381359,"display_percent":"99.98","state":"Synchronized · history verified","safe_coverage":"covered","safe_hash_status":"match","checkpoint_306978_status":"match","reported_window":{"seconds":16,"local_height_delta":782,"local_safe_height_delta":782}}]},{"id":"dec09-migrated-lifecycle","source":"lifecycle","section":"Measured evidence","clock":"recorded","observations":[{"observed_at":"2026-12-09T18:42:17Z","event":"migrated_node","local_height":381562,"safe_hash_status":"match","checkpoint_306978_status":"match"},{"observed_at":"2026-12-09T19:19:35Z","event":"post_restart_both_matches","local_height":381562,"safe_hash_status":"match","checkpoint_306978_status":"match"},{"observed_at":"2026-12-09T19:49:23Z","event":"healthy_after_reported_sleep_wake","local_height":381663,"safe_hash_status":"match","checkpoint_306978_status":"match"}]},{"id":"dec09-fresh-install-and-restart","source":"lifecycle","section":"What was demonstrated / Measured evidence","clock":"recorded","observations":[{"observed_at":"2026-12-09T21:24:20Z","event":"fresh_install_verified","local_height":381812,"safe_hash_status":"match","checkpoint_306978_status":"match","persisted_state_status":"verified"},{"observed_at":"2026-12-09T21:36:30Z","event":"reconstructing_after_reported_genesis_reset","local_height":104391,"saved_state_recovery":"failed"}]}],"receipts":[{"source":"reconstruction","section":"Exact historical checkpoint match","observed_at":null,"block_height":306978,"block_timestamp":"2026-11-09T02:57:37Z","expected_hash":"0xc14759cc06f2cc0c0d98073f4b0f9dd651e570fd1b38ab12060afd1d04ab24da","returned_hash":"0xc14759cc06f2cc0c0d98073f4b0f9dd651e570fd1b38ab12060afd1d04ab24da","comparison":"match"},{"source":"reconstruction","section":"Observed timeline","observed_at":null,"event":"later_rpc_response","eth_syncing":false},{"source":"buffabull","section":"Result / As-of reference","observed_at":"2026-12-09T15:57:42Z","event":"external_public_rpc_readback","contributor":"BuffaBull","block_height":10,"block_hash":"0xe1795c3080e517d228eab2b03f00aad9d346c13bff6d37cc614628cae40fe18b","reference_latest_height":381350,"message_bytes":907,"dedication_sha256":"df41ef3015e9f73f7154a0755c76189a7173e8d6be95a290ed0e9fa892e0b1fa","receipt_status":"success"}]}</script>
+
+<script id="hs-core">
+/* Herd Spectrum core: pure functions only. The same code runs in the page and in the Node test. */
+(function (root) {
+  'use strict';
+  const TICK_HZ = 60, NB = 24, CELLS = 16, FFT_N = 2048, GATE_X = 1196, PX_PER_MS = 0.12;
+  const FALL = 255 / 18, HOLD = 24, PFALL = 255 / 90, PEAK_WINDOW = 114;
+  function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+  const pick = (v, allowed, d) => allowed.indexOf(v) >= 0 ? v : d;
+  const num = v => v.toLocaleString('en-US');
+
+  // ---- audio: FFT and band envelope ---------------------------------------------------------------------------
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
+    }
+  }
+  function bandEdges(sampleRate, n) {
+    const fmin = 40, fmax = Math.min(16000, sampleRate * 0.45), df = sampleRate / n, out = [];
+    for (let i = 0; i < NB; i++) { const lo = Math.max(1, Math.floor(fmin * Math.pow(fmax / fmin, i / NB) / df)), hi = Math.max(lo + 1, Math.ceil(fmin * Math.pow(fmax / fmin, (i + 1) / NB) / df)); out.push([lo, Math.min(hi, n / 2), fmin * Math.pow(fmax / fmin, (i + 0.5) / NB)]); }
+    return out;
+  }
+  // A magnitude in dB relative to a full-scale sine becomes 0..255, with the gentle treble tilt of a hi-fi analyzer.
+  function levelFromDb(db, centerHz) { return Math.round(255 * clamp((db + 3 * Math.log2(centerHz / 1000) * 0.8 + 62) / 54, 0, 1)); }
+  function analyzeBuffer(mono, sampleRate) {
+    const ticks = Math.floor(mono.length / sampleRate * TICK_HZ), bands = new Uint8Array(ticks * NB), edges = bandEdges(sampleRate, FFT_N);
+    const win = new Float32Array(FFT_N); for (let i = 0; i < FFT_N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FFT_N - 1));
+    const re = new Float32Array(FFT_N), im = new Float32Array(FFT_N);
+    for (let t = 0; t < ticks; t++) {
+      const start = Math.floor(t * sampleRate / TICK_HZ) - FFT_N / 2;
+      for (let i = 0; i < FFT_N; i++) { const s = start + i; re[i] = s >= 0 && s < mono.length ? mono[s] * win[i] : 0; im[i] = 0; }
+      fft(re, im);
+      for (let b = 0; b < NB; b++) { let m = 0; for (let k = edges[b][0]; k < edges[b][1]; k++) { const v = re[k] * re[k] + im[k] * im[k]; if (v > m) m = v; }
+        bands[t * NB + b] = levelFromDb(10 * Math.log10(m / (FFT_N * FFT_N / 16) + 1e-12), edges[b][2]); }
+    }
+    return { ticks, bands };
+  }
+  // Byte spectrum of a browser AnalyserNode (linear bins, set to -76..-22 dB so that it spans the same range) to the same 24 bands.
+  function bandsFromAnalyser(bytes, sampleRate, out) {
+    const edges = bandEdges(sampleRate, bytes.length * 2);
+    for (let b = 0; b < NB; b++) { let m = 0; for (let k = edges[b][0]; k < edges[b][1] && k < bytes.length; k++) if (bytes[k] > m) m = bytes[k]; out[b] = m ? clamp(Math.round(m + 255 * 2.4 * Math.log2(edges[b][2] / 1000) / 54), 0, 255) : 0; }
+    return out;
+  }
+
+  // ---- the built-in track: original, generated here, so it is cleared by construction ---------------------------
+  function synthDemo(sampleRate) {
+    const sr = sampleRate, beat = 60 / 128, bar = beat * 4, bars = 34, n = Math.floor(bars * bar * sr), out = new Float32Array(n), rnd = rng(5016);
+    const noise = new Float32Array(sr); for (let i = 0; i < sr; i++) noise[i] = rnd() * 2 - 1;
+    const add = (t0, dur, fn) => { const s0 = Math.floor(t0 * sr), s1 = Math.min(n, Math.floor((t0 + dur) * sr)); for (let i = Math.max(0, s0); i < s1; i++) out[i] += fn((i - s0) / sr, i); };
+    const TAU = 2 * Math.PI, hz = semi => 440 * Math.pow(2, semi / 12);
+    const kick = (t0, g) => add(t0, 0.34, t => Math.sin(TAU * (46 * t + 110 / 28 * (1 - Math.exp(-28 * t)))) * Math.exp(-t * 8.5) * g);
+    const thump = (t0, f, g) => add(t0, 0.3, t => (Math.sin(TAU * f * t) + 0.3 * Math.sin(TAU * f * 2.01 * t)) * Math.exp(-t * 15) * g);
+    const hat = (t0, g) => add(t0, 0.05, (t, i) => (noise[i % sr] - noise[(i + sr - 1) % sr]) * Math.exp(-t * 95) * g);
+    const clap = (t0, g) => add(t0, 0.16, (t, i) => (noise[(i * 3) % sr] - 0.5 * noise[(i * 3 + 1) % sr]) * Math.exp(-t * 26) * g);
+    const pluck = (t0, f, g) => add(t0, beat * 0.9, t => { const p = (t * f) % 1; return ((2 * p - 1) * 0.6 + (p < 0.5 ? 0.25 : -0.25) + 0.3 * Math.sin(TAU * f * 2 * t)) * Math.exp(-t * 7.5) * g; });
+    const bass = (t0, f, g) => add(t0, beat * 0.48, t => { let s = 0; for (let k = 1; k <= 6; k++) s += Math.sin(TAU * f * k * t) / k; return s * Math.min(1, t * 200) * Math.exp(-t * 4) * g; });
+    const roots = [-24, -28, -21, -26], chords = [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], shape = [0, 1, 2, 3, 2, 1, 2, 1];
+    for (let b = 0; b < bars; b++) {
+      const t0 = b * bar, ch = chords[(b >> 1) % 4], root = roots[(b >> 1) % 4], drop = b >= 16 && b < 32, build = b >= 12 && b < 16;
+      if (!drop) for (const q of [0, 2]) { if (build && b === 15 && q === 2) continue; thump(t0 + q * beat, 58, 0.62); thump(t0 + (q + 0.3) * beat, 47, 0.4); }
+      if (b >= 4 && !drop) for (const q of [1, 3]) { if (b === 15 && q === 3) continue; thump(t0 + q * beat, 92, 0.34); thump(t0 + (q + 0.28) * beat, 78, 0.22); }
+      if (b >= 4 && b < 33) add(t0, bar, t => { const e = Math.min(1, t * 2) * Math.min(1, (bar - t) * 2); let s = 0; for (const c of ch) s += Math.sin(TAU * hz(c - 12) * t) + 0.5 * Math.sin(TAU * hz(c - 12) * 1.003 * t); return s * e * 0.035; });
+      if (b >= 8 && b < 32 && !(b === 15)) for (let s = 0; s < 16; s++) { const idx = shape[s % 8], note = ch[idx % 3] + (idx === 3 ? 12 : 0); pluck(t0 + s * beat / 4, hz(note), drop ? 0.16 : build ? 0.06 + 0.02 * (b - 12) : 0.07); }
+      if (b >= 8 && !drop && b < 15) for (const q of [0.5, 1.5, 2.5, 3.5]) hat(t0 + q * beat, 0.14);
+      if (b >= 8 && b < 12) for (const q of [0.5, 2.5]) thump(t0 + q * beat, 132, 0.12);
+      if (build) { const div = [2, 2, 4, 8][b - 12]; for (let s = 0; s < 4 * div; s++) { if (b === 15 && s >= 3 * div) break; clap(t0 + s * beat / div, 0.08 + 0.05 * (b - 12)); } }
+      if (drop) for (let q = 0; q < 4; q++) { kick(t0 + q * beat, 0.95); bass(t0 + (q + 0.5) * beat, hz(root), 0.3); if (q === 1 || q === 3) clap(t0 + q * beat, 0.3); for (const h of [0, 0.25, 0.5, 0.75]) hat(t0 + (q + h) * beat, h === 0.5 ? 0.24 : 0.1); }
+    }
+    add(12 * bar, 3.75 * bar, (t, i) => { const x = t / (3.75 * bar); return (noise[i % sr] * 0.16 + 0.1 * Math.sin(TAU * (180 * t + 600 * t * t / (2 * 3.75 * bar)))) * x * x; });
+    for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] * 1.25) * 0.8;
+    const ms = k => Math.round(k * bar * 1000);
+    return { samples: out, sampleRate: sr, durationMs: Math.round(n / sr * 1000), label: 'Herd Signal (synthesized in this page)',
+      cues: { hb2: ms(4), hb3: ms(8), converge: ms(12), drop: ms(16), outro: ms(32), periodMs: Math.round(beat * 2000) } };
+  }
+  // Proposal times copied from STORYBOARD.md (master recording time). Not measured cues.
+  const STORY_CUES = { hb2: 54000, hb3: 96000, converge: 104000, drop: 112500, outro: 142000, periodMs: 1000 };
+
+  // ---- node telemetry -----------------------------------------------------------------------------------------
+  /** One observation. A field that was not reported stays null or 'unknown'; nothing is filled in. */
+  function sample(o) { return Object.assign({ t: 0, source: '', marker: false, local: null, reference: null, safe: 'unknown', safeHash: 'unknown', checkpoint: 'unknown', conn: 'ok', parent: null, percent: null, remaining: null, recorded: '', detail: '', baseline: false }, o); }
+  const coverage = (a, b) => a === null || b === null ? 'unknown' : a >= b ? 'covered' : 'catching_up';
+  function normalize(raw, source, receivedAt) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.schema === 'herd-spectrum-sample/1') { const t = typeof raw.t === 'string' ? Date.parse(raw.t) : raw.t; if (!Number.isFinite(t)) return null;
+      const src = String(raw.source || source || 'recording').slice(0, 80), off = raw.conn === 'disconnected' || raw.conn === 'absent', local = off ? null : count(raw.local), recorded = raw.note ? String(raw.note).slice(0, 90) : '';
+      if (local === null) return sample({ t, source: src, conn: raw.conn === 'absent' ? 'absent' : 'disconnected', recorded });
+      return sample({ t, source: src, local, reference: count(raw.reference), safe: pick(raw.safe, ['covered', 'catching_up'], coverage(count(raw.safeLocal), count(raw.safeRef))),
+        safeHash: pick(raw.safeHash, ['match', 'mismatch', 'pending'], 'unknown'), checkpoint: pick(raw.checkpoint, ['match', 'mismatch'], 'unknown'), parent: pick(raw.parent, ['ok', 'lost'], null), recorded }); }
+    if (typeof raw.result === 'string' && /^0x[0-9a-f]+$/i.test(raw.result)) { const local = count(parseInt(raw.result, 16)), src = source || 'RPC';
+      return local === null ? sample({ t: receivedAt, source: src, conn: 'disconnected' }) : sample({ t: receivedAt, source: src, local }); }
+    return null;
+  }
+  /** One track of the shared fixture (replay/node-runner-observations.json, format_version 1) as observations.
+   *  A recorded track keeps its timestamps. An order_only track has no clock: rows are spaced stepMs apart, editorially. */
+  function fromFixture(fx, trackId, stepMs) {
+    if (!fx || fx.format_version !== 1 || fx.chain_id !== 5016 || !Array.isArray(fx.tracks)) return null;
+    const tr = fx.tracks.filter(t => t && t.id === trackId)[0]; if (!tr || !Array.isArray(tr.observations)) return null;
+    const ordered = tr.clock !== 'recorded', src = String((fx.sources && fx.sources[tr.source]) || tr.source || 'fixture').slice(0, 90), samples = [];
+    tr.observations.forEach((o, i) => {
+      if (!o || typeof o !== 'object') return; const t = ordered ? i * stepMs : Date.parse(o.observed_at); if (!Number.isFinite(t)) return;
+      const local = count(o.local_height), d = [], w = o.reported_window, hs = o.safe_hash_status;
+      if (count(o.batch_count) !== null) d.push('tracker batch count ' + num(o.batch_count));
+      if (count(o.message_count) !== null) d.push('tracker message count ' + num(o.message_count) + ' (not a block height)');
+      if (count(o.parent_height) !== null) d.push('parent height ' + num(o.parent_height));
+      if (count(o.seconds_since_last_advance) !== null) d.push(o.seconds_since_last_advance + ' s since last advance, as the HUD reported');
+      if (w && count(w.seconds) !== null) { const p = []; if (count(w.local_height_delta) !== null) p.push('+' + num(w.local_height_delta) + ' local blocks'); if (count(w.local_safe_height_delta) !== null) p.push('+' + num(w.local_safe_height_delta) + ' safe blocks'); if (count(w.processed_batch_delta) !== null) p.push('+' + num(w.processed_batch_delta) + ' batches'); d.push("the HUD's own " + w.seconds + ' s window: ' + p.join(', ')); }
+      if (o.persisted_state_status === 'verified') d.push('saved state verified'); if (o.saved_state_recovery === 'failed') d.push('saved state recovery failed');
+      samples.push(sample({ t, source: src, marker: local === null, local, reference: count(o.reference_latest_height), safe: pick(o.safe_coverage, ['covered', 'catching_up'], 'unknown'),
+        safeHash: hs === 'match' || hs === 'mismatch' ? hs : hs === 'not_yet_verified' ? 'pending' : 'unknown', checkpoint: pick(o.checkpoint_306978_status, ['match', 'mismatch'], 'unknown'),
+        parent: o.parent_connection === 'Lost' ? 'lost' : o.parent_connection === 'OK' ? 'ok' : null, percent: typeof o.display_percent === 'string' && /^\d{1,3}\.\d\d$/.test(o.display_percent) ? o.display_percent : null,
+        remaining: count(o.published_blocks_remaining), recorded: String(o.state || o.event || '').replace(/_/g, ' ').slice(0, 90), detail: d.join(' · '), baseline: o.event === 'saved_block_loaded' }));
+    });
+    return { id: String(tr.id), ordered, source: src, samples };
+  }
+  function staleAfter(samples) {
+    const gaps = []; for (let i = 1; i < samples.length; i++) gaps.push(samples[i].t - samples[i - 1].t); gaps.sort((a, b) => a - b);
+    return Math.max(90000, gaps.length ? 3 * gaps[gaps.length >> 1] : 0);
+  }
+  /** Observations become stream events. Nothing is invented between two observations.
+   *  Work cues are 'block' and 'aggregate' only. A marker (no height), a repeated height, a freshly loaded head and a
+   *  first observation are never work. In an order-only sequence the time between observations is unknown (dt null). */
+  function buildEvents(all, staleMs, ordered) {
+    const ev = []; let prev = null, parent = null, id = 0;
+    all.forEach((s, index) => {
+      const base = o => Object.assign({ id: id++, t: s.t, index, recorded: s.recorded || '', detail: s.detail || '' }, o);
+      if (s.marker) { ev.push(base({ kind: 'marker' })); return; }
+      if (s.conn !== 'ok') { if (!prev || prev.conn === 'ok') ev.push(base({ kind: 'lost', conn: s.conn })); prev = s; return; }
+      if (s.parent && s.parent !== parent && (parent || s.parent === 'lost')) ev.push(base({ kind: 'parent', parent: s.parent }));
+      if (s.parent) parent = s.parent;
+      if (!prev || prev.conn !== 'ok' || s.baseline) { ev.push(base({ kind: 'first', to: s.local, after: s.baseline ? 'loaded' : prev ? prev.conn : 'start' })); prev = s; return; }
+      const dt = ordered ? null : s.t - prev.t, d = s.local - prev.local;
+      if (dt !== null && dt > staleMs) ev.push({ id: id++, t: s.t, index, kind: 'gap', dt, recorded: '', detail: '' });
+      ev.push(base(d < 0 ? { kind: 'reset', from: prev.local, to: s.local } : d === 0 ? { kind: 'quiet', to: s.local, dt } : d === 1 ? { kind: 'block', to: s.local } : { kind: 'aggregate', from: prev.local, to: s.local, delta: d, dt }));
+      prev = s;
+    });
+    return ev;
+  }
+  /** The last observation due at or before nodeT. states = observations that carry a state (markers excluded).
+   *  following / catching_up are derived from a reported reference head only when derive is true (LIVE, DEMO, own recordings). */
+  function nodeAt(states, nodeT, staleMs, derive) {
+    let lo = 0, hi = states.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (states[mid].t <= nodeT) lo = mid + 1; else hi = mid; }
+    if (!lo) return { status: 'waiting', sample: null, age: null, index: -1 };
+    const s = states[lo - 1], p = lo > 1 ? states[lo - 2] : null, age = nodeT - s.t; let status = 'observed';
+    if (s.conn !== 'ok') status = s.conn; else if (age > staleMs) status = 'stale';
+    else if (p && p.conn === 'ok' && !s.baseline && s.local < p.local) status = 'reset';
+    else if (s.parent === 'lost') status = 'parent_lost';
+    else if (derive && s.reference !== null) status = s.reference - s.local > 2 ? 'catching_up' : 'following';
+    return { status, sample: s, age, index: lo - 1 };
+  }
+  function demoTelemetry(seed, durationMs) {
+    const rnd = rng(seed), out = [], t0 = Date.UTC(2000, 0, 1); let local = 0, ref = 48000, nextBlock = 0, phase2 = false;
+    for (let ms = 0; ms <= durationMs; ms += 1000) {
+      const s = ms / 1000, base = { schema: 'herd-spectrum-sample/1', t: t0 + ms, source: 'DEMO simulated node' };
+      if (s >= 34 && s < 42) { out.push(Object.assign(base, { conn: 'disconnected' })); ref += rnd() < 0.3 ? 1 : 0; continue; }
+      if (s === 50) { local = 0; phase2 = true; }
+      if (local < ref - 2) local = Math.min(ref - 1, local + (phase2 ? 3800 : 2400) + Math.floor(rnd() * 900));
+      else if (s >= nextBlock) { ref += 1; local = ref; nextBlock = s + 2 + Math.floor(rnd() * 3); }
+      if (s === 42) { ref += 7; local = ref; }
+      out.push(Object.assign(base, { local, reference: ref, safeLocal: Math.max(0, local - 40), safeRef: Math.max(0, ref - 40) }));
+    }
+    return out.map(r => normalize(r));
+  }
+
+  // ---- one frame, from the frame number alone -------------------------------------------------------------------
+  /** session: { env(tick, band) -> 0..255, samples (states), events, staleMs, t0, speed, cues|null, derive } */
+  function frame(session, tick) {
+    const mediaMs = tick * 1000 / TICK_HZ, cells = new Array(NB), peaks = new Array(NB); let bassSum = 0;
+    for (let b = 0; b < NB; b++) {
+      let lvl = 0, pk = 0;
+      for (let k = 0; k <= PEAK_WINDOW; k++) { const e = session.env(tick - k, b); if (k <= 18) { const v = e - k * FALL; if (v > lvl) lvl = v; } const p = e - Math.max(0, k - HOLD) * PFALL; if (p > pk) pk = p; }
+      cells[b] = Math.round(lvl / 255 * CELLS); peaks[b] = Math.max(cells[b], Math.ceil(pk / 255 * CELLS));
+    }
+    for (let k = 0; k < 12; k++) for (let b = 0; b < 4; b++) bassSum += session.env(tick - k, b);
+    const bass = bassSum / (12 * 4 * 255), c = session.cues;
+    const converge = c ? smooth(c.converge, c.drop, mediaMs) * (1 - smooth(c.outro, c.outro + 2500, mediaMs)) : 0;
+    const reveal = c ? 0.42 + 0.58 * smooth(c.drop, c.drop + 1200, mediaMs) * (1 - smooth(c.outro, c.outro + 2500, mediaMs)) : 1;
+    const hb = c ? { second: c.hb2, third: c.hb3, period: c.periodMs } : { second: 4000, third: 8000, period: 1000 };
+    const nodeT = session.t0 + mediaMs * session.speed, node = nodeAt(session.samples, nodeT, session.staleMs, session.derive !== false), blocks = [];
+    let lastEvent = null, nextMs = null;
+    for (let i = session.events.length - 1; i >= 0; i--) { const e = session.events[i], m = (e.t - session.t0) / session.speed; if (m > mediaMs) { nextMs = m; continue; }
+      if (!lastEvent) lastEvent = e;
+      const x = GATE_X - (mediaMs - m) * PX_PER_MS; if (x < -260) break; blocks.push({ e, x: Math.round(x * 2) / 2, row: e.id & 1, age: mediaMs - m }); }
+    let h = 2166136261 >>> 0; const mix = v => { h ^= v & 0xffff; h = Math.imul(h, 16777619) >>> 0; }, mix32 = v => { v = v === null || v === undefined ? 0xfffff : v; mix(v); mix(v >>> 16); };
+    mix32(tick); for (let b = 0; b < NB; b++) { mix(cells[b]); mix(peaks[b]); } mix(Math.round(bass * 1000)); mix(Math.round(converge * 1000)); mix(Math.round(reveal * 1000));
+    for (const bl of blocks) { mix(bl.e.id); mix(Math.round(bl.x * 2)); mix32(bl.e.to); mix32(bl.e.delta); }
+    mix(node.index + 1); mix32(node.sample ? node.sample.local : null); mix32(node.sample ? node.sample.reference : null); mix(lastEvent ? lastEvent.id + 1 : 0); for (let i = 0; i < node.status.length; i++) mix(node.status.charCodeAt(i));
+    return { tick, mediaMs, cells, peaks, bass, converge, reveal, hb, node, nodeT, blocks, lastEvent, nextMs, hash: h };
+  }
+  function digest(session, ticks) { let h = 2166136261 >>> 0; for (let t = 0; t < ticks; t++) { h ^= frame(session, t).hash; h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+
+  Object.assign(root, { TICK_HZ, NB, CELLS, GATE_X, PX_PER_MS, rng, clamp, smooth, fft, bandEdges, analyzeBuffer, bandsFromAnalyser, synthDemo, STORY_CUES,
+    sample, normalize, fromFixture, staleAfter, buildEvents, nodeAt, demoTelemetry, frame, digest });
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.HerdCore = {}));
+</script>
+
+<script>
+(function () {
+  'use strict';
+  const C = window.HerdCore, $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d');
+  const COL = { cyan: '#25f4ee', violet: '#a855f7', pink: '#ff2e85', amber: '#ffd264', green: '#42e68a', muted: '#9a8eb0', text: '#f0ebeb', peak: '#f4f8ff' };
+  const BAND = [COL.green, COL.amber, COL.pink, COL.cyan, COL.violet], MONO = "'AzoMonoTest-Regular',ui-monospace,'SF Mono',Menlo,Consolas,monospace", SANS = "'AzoSansTest-Bold','Segoe UI',system-ui,sans-serif";
+  const fmt = v => v === null || v === undefined ? 'not reported' : v.toLocaleString('en-US');
+  const dur = ms => { const s = Math.round(ms / 1000); return s >= 3600 ? Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm' : s >= 60 ? Math.floor(s / 60) + 'm ' + (s % 60) + 's' : s + 's'; };
+  const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { mode: 'DEMO', playing: false, startWall: 0, offsetMs: 0, durationMs: 0, tick: 0, audioOn: true, reduced: mql.matches,
+    synth: null, synthEnv: null, synthBuf: null, fileBuf: null, fileEnv: null, fileName: '', audioSrc: 'synth', ctx: null, gain: null, node: null, analyser: null, bytes: null, mediaEl: null,
+    ring: new Uint8Array(256 * C.NB), ringTick: new Int32Array(256).fill(-1), gate: [], all: [], samples: [], events: [], rows: new Map(), staleMs: 90000, t0: 0, speed: 1, ordered: false, derive: true, cues: null,
+    fixture: JSON.parse($('hs-fixture').textContent), fixtureName: 'shared fixture', jsonl: null, jsonlName: '', liveTimer: 0, liveErr: '', recLabel: '' };
+  $('reduced').checked = st.reduced;
+
+  // ---- session inputs ----------------------------------------------------------------------------------------
+  function gateOn(tick) { let on = true; for (const gEv of st.gate) { if (gEv.tick <= tick) on = gEv.on; else break; } return on; }
+  function env(tick, band) {
+    if (tick < 0 || !gateOn(tick)) return 0;
+    if (st.mode === 'LIVE') { const slot = tick & 255; return st.ringTick[slot] === tick ? st.ring[slot * C.NB + band] : 0; }
+    const e = st.audioSrc === 'file' ? st.fileEnv : st.synthEnv; if (!e || !e.ticks) return 0;
+    const t = st.mode === 'DEMO' ? tick % e.ticks : tick; return t < e.ticks ? e.bands[t * C.NB + band] : 0;
+  }
+  const session = () => ({ env, samples: st.samples, events: st.events, staleMs: st.staleMs, t0: st.t0, speed: st.speed, cues: st.cues, derive: st.derive });
+  const stripLabel = e => e.kind === 'parent' ? 'PARENT CONNECTION ' + (e.parent === 'lost' ? 'LOST' : 'OK') : e.kind === 'marker' ? e.recorded : e.kind === 'quiet' ? (e.dt === null ? 'same height' : e.dt >= 60000 ? 'same height after ' + dur(e.dt) : '') : '';
+  function layoutLabels() { // labels in the marker strip take the first of three rows that is free; a label with no free row is left to the note line
+    const end = [-1e18, -1e18, -1e18]; st.rows = new Map();
+    for (const e of st.events) { const s = stripLabel(e); if (!s) continue; const m = (e.t - st.t0) / st.speed; let r = 0; while (r < 3 && end[r] > m) r++; if (r < 3) { st.rows.set(e.id, r); end[r] = m + (s.length * 5.7 + 18) / C.PX_PER_MS; } }
+  }
+  function setTelemetry(all, speed, staleMs, opts) {
+    st.all = all.filter(Boolean).slice().sort((a, b) => a.t - b.t); st.samples = st.all.filter(s => !s.marker); st.staleMs = staleMs; st.ordered = !!(opts && opts.ordered); st.derive = !(opts && opts.derive === false);
+    st.speed = speed; st.t0 = st.all.length ? st.all[0].t : 0; st.events = C.buildEvents(st.all, staleMs, st.ordered); layoutLabels();
+  }
+  function ensureSynth() { if (!st.synth) { st.synth = C.synthDemo(44100); st.synthEnv = C.analyzeBuffer(st.synth.samples, 44100); } }
+  function audioLabel() { return !st.audioOn ? 'Audio off, EQ at rest' : st.audioSrc === 'file' ? (st.fileName ? 'FFT of local file: ' + st.fileName : 'No local file chosen, EQ at rest') : 'FFT of the built-in synthesized track'; }
+  function trackList(keep) {
+    const sel = $('rec'); sel.textContent = '';
+    for (const t of st.fixture.tracks) { const o = document.createElement('option'); o.value = 'fx:' + t.id; o.textContent = t.id + ' · ' + (t.clock === 'recorded' ? 'timed' : 'order only') + ' · ' + t.observations.length + ' observations'; sel.appendChild(o); }
+    if (st.jsonl) { const o = document.createElement('option'); o.value = 'jsonl'; o.textContent = 'Local samples: ' + st.jsonlName; sel.appendChild(o); }
+    if (keep && [].some.call(sel.options, o => o.value === keep)) sel.value = keep;
+  }
+  function autoSpeed() { // a recorded track opens at original speed when it lasts under 90 s, otherwise compressed to about 50 s
+    const v = $('rec').value; let s = v === 'jsonl' ? st.jsonl : (C.fromFixture(st.fixture, v.slice(3), 1000) || { ordered: true }).ordered ? null : C.fromFixture(st.fixture, v.slice(3), 1000).samples;
+    if (s && s.length) { const span = (s[s.length - 1].t - s[0].t) / 1000; $('speed').value = span <= 90 ? 1 : Math.ceil(span / 50); }
+  }
+
+  function configure() {
+    stopAudio(); clearInterval(st.liveTimer); st.playing = false; st.offsetMs = 0; st.gate = st.audioOn ? [] : [{ tick: 0, on: false }]; st.liveErr = '';
+    for (const m of ['live', 'replay', 'demo']) $('m-' + m).setAttribute('aria-pressed', String(st.mode === m.toUpperCase()));
+    $('node-demo').hidden = st.mode !== 'DEMO'; $('node-replay').hidden = st.mode !== 'REPLAY'; $('node-live').hidden = st.mode !== 'LIVE'; $('seek-row').hidden = st.mode === 'LIVE';
+    ensureSynth();
+    const audioMs = st.audioSrc === 'file' ? (st.fileEnv ? st.fileEnv.ticks * 1000 / C.TICK_HZ : 0) : st.synth.durationMs;
+    const cueSel = $('cues').value; st.cues = cueSel === 'demo' ? st.synth.cues : cueSel === 'story' ? C.STORY_CUES : null;
+    if (st.mode === 'DEMO') { st.durationMs = audioMs || st.synth.durationMs; setTelemetry(C.demoTelemetry(5016, st.durationMs), 1, 4000);
+      $('mode-note').textContent = 'Everything on the block lane is invented and says so. Loops.'; $('node-note').textContent = ''; }
+    else if (st.mode === 'REPLAY') { const v = $('rec').value, speed = C.clamp(Math.round(Number($('speed').value) || 1), 1, 100000), step = C.clamp(Math.round(Number($('step').value) || 8), 1, 60);
+      if (v === 'jsonl') { setTelemetry(st.jsonl, speed, C.staleAfter(st.jsonl)); st.recLabel = st.jsonlName; }
+      else { const tr = C.fromFixture(st.fixture, v.slice(3), step * 1000) || { samples: [], ordered: false, id: 'unreadable' }; setTelemetry(tr.samples, tr.ordered ? 1 : speed, Infinity, { ordered: tr.ordered, derive: false }); st.recLabel = tr.id + ' from the ' + st.fixtureName; }
+      const span = st.all.length ? (st.all[st.all.length - 1].t - st.t0) / st.speed + 6000 : 0; st.durationMs = Math.max(audioMs, span, 1000); $('speed-row').hidden = st.ordered; $('step-row').hidden = !st.ordered;
+      $('mode-note').textContent = st.ordered ? 'These observations were published in order with no capture times. The spacing on screen is an editing choice and is labeled so.' : 'Recorded observations on their own clock. The speed you set stays on screen.';
+      $('node-note').textContent = st.all.length + ' observations. Nothing is drawn between them except the time passing.'; }
+    else { st.durationMs = 0; setTelemetry([], 1, 90000); st.startWall = performance.now(); st.t0 = Date.now(); st.tick = 0; st.playing = true; st.ringTick.fill(-1);
+      $('mode-note').textContent = 'The node clock is the wall clock. Audio plays or stops without touching it.';
+      $('node-note').textContent = 'Read-only. Enter an endpoint you are allowed to read. A page opened from claude.ai cannot reach other hosts; open the file locally for LIVE.'; }
+    $('play').textContent = st.mode === 'LIVE' ? 'Play audio' : 'Play'; $('audio-file').hidden = st.audioSrc !== 'file';
+    $('audio-note').textContent = audioLabel() + '. A local file never leaves this computer.'; banner(); draw();
+  }
+  const speedWords = () => st.speed === 1 ? 'original speed' : '1 s shown = ' + fmt(st.speed) + ' s recorded';
+  function banner() {
+    const m = $('b-mode'); m.textContent = st.mode; m.dataset.mode = st.mode;
+    $('b-text').textContent = st.mode === 'DEMO' ? 'Simulated telemetry. Not verification evidence. ' + audioLabel() + '.'
+      : st.mode === 'REPLAY' ? (st.ordered ? 'REPLAY · observed sequence · editorial timing. ' + st.recLabel + '. Capture times unknown.' : 'Recorded telemetry, ' + st.recLabel + ', ' + speedWords() + '.') + ' ' + audioLabel() + '.'
+      : 'Read-only node status' + (st.liveErr ? ' (' + st.liveErr + ')' : '') + '. ' + audioLabel() + '.';
+  }
+
+  // ---- audio -------------------------------------------------------------------------------------------------
+  function ctx() { if (!st.ctx) { const AC = window.AudioContext || window.webkitAudioContext; st.ctx = new AC(); st.gain = st.ctx.createGain(); st.gain.connect(st.ctx.destination);
+      st.analyser = st.ctx.createAnalyser(); st.analyser.fftSize = 2048; st.analyser.smoothingTimeConstant = 0; st.analyser.minDecibels = -76; st.analyser.maxDecibels = -22; st.analyser.connect(st.gain); st.bytes = new Uint8Array(1024); }
+    st.gain.gain.value = Number($('vol').value) / 100; return st.ctx; }
+  function stopAudio() { if (st.node) { try { st.node.stop(); } catch (e) { /* already stopped */ } st.node.disconnect(); st.node = null; } if (st.mediaEl) st.mediaEl.pause(); }
+  function startAudio(offsetMs) {
+    stopAudio(); if (!st.audioOn) return;
+    try { const ac = ctx(); if (ac.state === 'suspended') ac.resume();
+      if (st.mode === 'LIVE' && st.audioSrc === 'file') { if (st.mediaEl) st.mediaEl.play().catch(() => {}); return; }
+      let buf = null;
+      if (st.audioSrc === 'file') buf = st.fileBuf; else { if (!st.synthBuf) { st.synthBuf = ac.createBuffer(1, st.synth.samples.length, 44100); st.synthBuf.getChannelData(0).set(st.synth.samples); } buf = st.synthBuf; }
+      if (!buf || (st.mode === 'REPLAY' && offsetMs / 1000 >= buf.duration)) return;
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = st.mode !== 'REPLAY'; src.connect(st.analyser); src.start(0, (offsetMs / 1000) % buf.duration); st.node = src;
+    } catch (e) { $('audio-note').textContent = 'This browser refused audio playback: ' + e.message; }
+  }
+  async function loadAudioFile(file) {
+    if (!file) return; $('audio-note').textContent = 'Reading ' + file.name + ' on this computer…';
+    try { const ac = ctx(), data = await file.arrayBuffer();
+      if (st.mediaEl) URL.revokeObjectURL(st.mediaEl.src); else { st.mediaEl = new Audio(); st.mediaEl.loop = true; ac.createMediaElementSource(st.mediaEl).connect(st.analyser); }
+      st.mediaEl.src = URL.createObjectURL(file);
+      const buf = await ac.decodeAudioData(data); if (buf.duration > 1200) throw new Error('longer than 20 minutes');
+      const mono = new Float32Array(buf.length); for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels; }
+      st.fileBuf = buf; st.fileEnv = C.analyzeBuffer(mono, buf.sampleRate); st.fileName = file.name; st.tick = 0; configure();
+    } catch (e) { st.fileBuf = null; st.fileEnv = null; st.fileName = ''; configure(); $('audio-note').textContent = 'Could not read that file as audio (' + e.message + ').'; }
+  }
+
+  // ---- live node ---------------------------------------------------------------------------------------------
+  function pushLive(s) { const last = st.all[st.all.length - 1]; if (s.conn !== 'ok' && last && last.conn !== 'ok') return;
+    st.all.push(s); if (st.all.length > 4000) st.all.splice(0, 1000); st.samples = st.all; st.events = C.buildEvents(st.all, st.staleMs, false); layoutLabels(); }
+  function connectLive() {
+    clearInterval(st.liveTimer); const url = $('live-url').value.trim(), kind = $('live-kind').value; let host = '';
+    try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw new Error('scheme'); host = u.host; } catch (e) { st.liveErr = 'enter a full http(s) address'; banner(); return; }
+    st.all = []; st.samples = []; st.events = []; st.rows = new Map();
+    const poll = async () => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+      try { const r = await fetch(url, kind === 'rpc' ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}', signal: ac.signal, cache: 'no-store' } : { signal: ac.signal, cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status); const s = C.normalize(await r.json(), (kind === 'rpc' ? 'RPC head from ' : 'Status from ') + host, Date.now()); if (!s) throw new Error('unrecognized answer');
+        if (kind === 'status') s.t = Math.min(s.t, Date.now()); st.liveErr = ''; pushLive(s);
+      } catch (e) { st.liveErr = 'no answer from ' + host; pushLive(C.sample({ t: Date.now(), source: host, conn: 'disconnected' })); }
+      finally { clearTimeout(to); banner(); } };
+    poll(); st.liveTimer = setInterval(poll, 5000);
+  }
+
+  // ---- drawing -----------------------------------------------------------------------------------------------
+  const g2 = (x, m, s) => Math.exp(-((x - m) * (x - m)) / (2 * s * s));
+  const ecg = p => 0.12 * g2(p, 0.18, 0.03) - 0.16 * g2(p, 0.275, 0.008) + g2(p, 0.3, 0.012) - 0.26 * g2(p, 0.33, 0.011) + 0.3 * g2(p, 0.53, 0.05);
+  function text(s, x, y, size, color, font, align) { g.font = size + 'px ' + (font || MONO); g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(s, x, y); }
+  function chip(label, value, x, y, color) { text(label, x, y, 10, COL.muted, SANS); text(value, x, y + 17, 13, color || COL.text); }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  const STATUS = { waiting: ['WAITING FOR A SAMPLE', COL.muted], observed: ['HEIGHT OBSERVED', COL.cyan], following: ['FOLLOWING', COL.green], catching_up: ['CATCHING UP', COL.amber], stale: ['NO FRESH SAMPLE', COL.pink],
+    disconnected: ['CONNECTION LOST', COL.pink], absent: ['NO NODE', COL.muted], reset: ['HEIGHT RESET OBSERVED', COL.pink], parent_lost: ['PARENT CONNECTION LOST', COL.pink] };
+  const WORD = { covered: ['covered', COL.green], catching_up: ['catching up', COL.amber], match: ['MATCH', COL.green], mismatch: ['MISMATCH', COL.pink], pending: ['not yet verified', COL.amber], unknown: ['not reported', COL.text] };
+
+  function drawHeartbeats(f, top, h) {
+    const room = 1 - (f.reveal - 0.42) / 0.58, mid = top + h / 2 + 46 * room, gap = 44 + 22 * room, lanes = [[COL.pink, -gap, 0, 'CREATOR'], [COL.cyan, 0, f.hb.second, 'DEVELOPER'], [COL.green, gap, f.hb.third, 'COMMUNITY']];
+    text('THREE HEARTBEATS', 60, top + 4, 10, COL.muted, SANS); text('symbolic, not a measurement', 1220, top + 4, 10, COL.muted, SANS, 'right');
+    g.globalCompositeOperation = 'lighter';
+    lanes.forEach((ln, i) => {
+      const copies = i === 2 ? 4 : 1;
+      for (let cIdx = 0; cIdx < copies; cIdx++) {
+        const begin = ln[2] + cIdx * f.hb.period * 2, y0 = mid + ln[1] * (1 - f.converge) + (cIdx ? (cIdx - 1.5) * 9 * (1 - f.converge) : 0), amp = (24 + 26 * f.converge + 12 * room) * (0.75 + 0.5 * f.bass) * (cIdx ? 0.6 : 1);
+        if (f.mediaMs < begin) continue;
+        g.beginPath(); g.strokeStyle = ln[0]; g.lineWidth = cIdx ? 1.2 : 2.2; g.globalAlpha = (cIdx ? 0.45 : 0.95) * (1 - 0.35 * f.converge); g.shadowColor = ln[0]; g.shadowBlur = st.reduced ? 0 : 8;
+        let started = false;
+        for (let x = 1220; x >= 60; x -= 3) { const tx = st.reduced ? begin + (1220 - x) / C.PX_PER_MS / 2 : f.mediaMs - (1220 - x) / C.PX_PER_MS / 2; if (tx < begin) break;
+          const y = y0 - amp * ecg((((tx - begin) / f.hb.period + cIdx * 0.37) % 1 + 1) % 1); if (started) g.lineTo(x, y); else { g.moveTo(x, y); started = true; } }
+        g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1;
+      }
+      if (f.mediaMs >= ln[2] && f.converge < 0.6) text(ln[3], 64, mid + ln[1] - 14, 9, ln[0], SANS);
+    });
+    g.globalCompositeOperation = 'source-over';
+  }
+  function drawEq(f, top, h) {
+    const x0 = 60, w = 1160, cell = w / C.NB, hh = h * f.reveal, y0 = top + h - hh, dy = hh / C.CELLS, dim = 0.35 + 0.65 * (f.reveal - 0.42) / 0.58;
+    for (let b = 0; b < C.NB; b++) {
+      const color = BAND[Math.floor(b / C.NB * 5)];
+      for (let j = 0; j < C.CELLS; j++) { const lit = j < f.cells[b]; g.fillStyle = lit && j >= 13 ? COL.peak : color; g.globalAlpha = lit ? dim : 0.075; g.fillRect(x0 + b * cell + 2, y0 + hh - (j + 1) * dy + 2, cell - 4, Math.max(1, dy - 3)); }
+      if (f.peaks[b] > 0) { g.globalAlpha = 0.95 * dim; g.fillStyle = COL.peak; g.fillRect(x0 + b * cell + 2, y0 + hh - f.peaks[b] * dy, cell - 4, 2); }
+    }
+    g.globalAlpha = 1;
+    text('40 Hz', x0, top + h + 14, 10, COL.muted, SANS); text('16 kHz', x0 + w, top + h + 14, 10, COL.muted, SANS, 'right'); text(audioLabel().toUpperCase(), x0 + w / 2, top + h + 14, 10, COL.muted, SANS, 'center');
+  }
+  function drawEvent(bl, top, glow) {
+    const e = bl.e, y = top + 50 + bl.row * 54, fade = C.clamp((bl.x + 40) / 120, 0, 1); if (fade <= 0) return;
+    g.globalAlpha = fade; g.shadowBlur = 0;
+    if (e.kind === 'marker' || e.kind === 'parent' || e.kind === 'quiet') { const c = e.kind === 'parent' ? (e.parent === 'lost' ? COL.pink : COL.green) : e.kind === 'marker' ? COL.violet : COL.muted, row = st.rows.get(e.id), s = stripLabel(e);
+      g.fillStyle = c; g.fillRect(bl.x - 1, top, 2, row === undefined || !s ? 7 : 12 + row * 11); if (row !== undefined && s) text(s, bl.x + 5, top + 18 + row * 11, 9, e.kind === 'quiet' ? COL.muted : c, SANS); g.globalAlpha = 1; return; }
+    g.shadowBlur = st.reduced ? 0 : 6 + 12 * glow;
+    if (e.kind === 'block' || e.kind === 'first') { const first = e.kind === 'first', c = first ? COL.violet : COL.cyan, w = first ? 56 : 44; g.shadowColor = c; rr(bl.x - w / 2, y, w, 40, 6); g.fillStyle = c + (first ? '22' : '33'); g.fill(); g.strokeStyle = c; g.lineWidth = 2; g.stroke(); g.shadowBlur = 0;
+      text(first ? (e.after === 'loaded' ? 'LOADED' : 'FIRST') : '+1', bl.x, y + 25, 11, c, MONO, 'center'); text('#' + fmt(e.to), bl.x, y + 54, 10, COL.text, MONO, 'center'); }
+    else if (e.kind === 'aggregate') { const w = Math.min(150, 62 + 22 * Math.log10(e.delta)), rate = e.dt ? e.delta / (e.dt / 1000) : 0; g.shadowColor = COL.amber; rr(bl.x - w / 2, y, w, 40, 6); g.fillStyle = COL.amber + '2e'; g.fill(); g.strokeStyle = COL.amber; g.lineWidth = 2; g.stroke(); g.shadowBlur = 0;
+      for (let i = 1; i < 5; i++) { g.fillStyle = COL.amber + '55'; g.fillRect(bl.x - w / 2 + i * w / 5, y + 4, 1, 32); }
+      text('+' + fmt(e.delta), bl.x, y + 25, 13, COL.amber, MONO, 'center');
+      text(fmt(e.from) + ' → ' + fmt(e.to) + (e.dt === null ? ' · time between unknown' : ' in ' + dur(e.dt) + (st.mode !== 'REPLAY' && e.dt <= 120000 && rate >= 1 ? ' · ' + fmt(Math.round(rate)) + '/s' : '')), bl.x, y + 54, 9, COL.text, MONO, 'center'); }
+    else if (e.kind === 'reset') { g.shadowColor = COL.pink; g.fillStyle = COL.pink; g.fillRect(bl.x - 2, top + 46, 4, 114); g.shadowBlur = 0; text('HEIGHT RESET', bl.x + 8, top + 62, 11, COL.pink, SANS); text(fmt(e.from) + ' → ' + fmt(e.to), bl.x + 8, top + 78, 11, COL.text); }
+    else if (e.kind === 'lost') { g.shadowBlur = 0; g.strokeStyle = COL.pink; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(bl.x, top + 46); g.lineTo(bl.x, top + 160); g.stroke(); g.setLineDash([]); text(e.conn === 'absent' ? 'NO NODE' : 'CONNECTION LOST', bl.x + 8, top + 100, 10, COL.pink, SANS); }
+    else if (e.kind === 'gap') { g.shadowBlur = 0; text('NO SAMPLES FOR ' + dur(e.dt).toUpperCase(), bl.x - 8, top + 100, 10, COL.muted, SANS, 'right'); }
+    g.globalAlpha = 1;
+  }
+  function drawLane(f, top) {
+    const n = f.node, s = n.sample, [label, color] = STATUS[n.status], replay = st.mode === 'REPLAY', y = top - 41, w = k => WORD[s ? s[k] : 'unknown'];
+    chip(replay ? 'LAST OBSERVED' : 'NODE', label, 60, y, color); chip('LOCAL HEAD', s && s.local !== null ? '#' + fmt(s.local) : 'unknown', 250, y);
+    chip('REFERENCE HEAD', !s ? 'unknown' : s.reference === null ? 'not reported' : '#' + fmt(s.reference) + (s.local !== null && s.reference > s.local ? ' · gap ' + fmt(s.reference - s.local) : ''), 372, y);
+    chip('SAFE COVERAGE', w('safe')[0], 548, y, w('safe')[1]); chip('SAFE HASH', w('safeHash')[0], 700, y, w('safeHash')[1]); chip('CHECKPOINT 306,978', w('checkpoint')[0], 840, y, w('checkpoint')[1]);
+    chip('REPORTED PROGRESS', s && s.percent !== null ? s.percent + '% rounded' : s && s.remaining !== null ? fmt(s.remaining) + ' remaining' : 'not reported', 968, y);
+    chip('LAST SAMPLE', !s ? 'none' : st.ordered ? (n.index + 1) + ' of ' + st.samples.length : dur(n.age) + ' ago', 1106, y, n.status === 'stale' ? COL.pink : COL.text);
+    g.strokeStyle = '#ffffff18'; g.lineWidth = 1; g.beginPath(); g.moveTo(40, top); g.lineTo(1240, top); g.moveTo(40, top + 164); g.lineTo(1240, top + 164); g.stroke();
+    let gate, gc;
+    if (replay) { const fresh = f.lastEvent && f.mediaMs - (f.lastEvent.t - st.t0) / st.speed < 1500; gate = f.nextMs === null && f.lastEvent ? 'END OF RECORD' : fresh ? 'OBSERVED' : 'NO NEW OBSERVATION'; gc = fresh ? COL.cyan : COL.muted; }
+    else if (n.status === 'waiting' || n.status === 'absent') { gate = 'NO SAMPLE YET'; gc = COL.muted; }
+    else if (n.status === 'stale' || n.status === 'disconnected') { gate = 'STREAM STOPPED'; gc = COL.pink; } else { gate = 'HEAD'; gc = COL.cyan; }
+    g.fillStyle = gc; g.globalAlpha = gc === COL.cyan ? 0.9 : 0.5; g.fillRect(C.GATE_X + 26, top, 3, 164); g.globalAlpha = 1; text(gate, 1240, top - 5, 10, gc, SANS, 'right');
+    if (st.reduced) f.blocks.filter(b => !stripLabel(b.e) && b.e.kind !== 'marker' && b.e.kind !== 'quiet' && b.e.kind !== 'parent').slice(0, 6).forEach((bl, i) => drawEvent({ e: bl.e, x: 1100 - i * 190, row: 0, age: 0 }, top, 0));
+    else for (let i = f.blocks.length - 1; i >= 0; i--) drawEvent(f.blocks[i], top, f.bass);
+    const le = f.lastEvent; if (le && (le.recorded || le.detail)) { const when = st.ordered ? 'OBSERVATION ' + (le.index + 1) + ' OF ' + st.all.length : replay ? new Date(le.t).toISOString().slice(11, 19) + ' UTC' : '';
+      let line = (when ? when + ' · ' : '') + (le.recorded ? 'recorded as "' + le.recorded + '"' : '') + (le.detail ? (le.recorded ? ' · ' : '') + le.detail : ''); if (line.length > 132) line = line.slice(0, 131) + '…'; text(line, 60, top + 186, 11, COL.text, SANS); }
+    if (s) text('SOURCE: ' + s.source, 1220, top + 186, 10, COL.muted, SANS, 'right');
+    if (st.mode === 'DEMO') { g.save(); g.globalAlpha = 0.16; text('DEMO · SIMULATED TELEMETRY', 640, top + 112, 54, COL.pink, SANS, 'center'); g.restore(); }
+  }
+  function draw() {
+    const f = C.frame(session(), st.tick), bg = g.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, '#0b0416'); bg.addColorStop(1, '#090610'); g.fillStyle = bg; g.fillRect(0, 0, 1280, 720);
+    text('SICK', 40, 42, 26, COL.text, SANS); text('B', 40 + g.measureText('SICK').width, 42, 26, COL.cyan, SANS); text('HERD SPECTRUM', 132, 41, 15, COL.muted, SANS);
+    const mc = st.mode === 'DEMO' ? COL.pink : st.mode === 'REPLAY' ? COL.amber : COL.green; rr(300, 20, st.mode.length * 13 + 22, 30, 6); g.fillStyle = mc + '22'; g.fill(); g.strokeStyle = mc; g.lineWidth = 1.5; g.stroke(); text(st.mode, 311, 41, 16, mc);
+    const cap = st.mode === 'DEMO' ? 'simulated telemetry, not verification evidence' : st.mode === 'REPLAY' ? (st.ordered ? 'observed sequence · editorial timing' : 'recorded telemetry · ' + speedWords()) : 'read-only node status';
+    text(cap, 320 + st.mode.length * 13 + 22, 40, 12, COL.muted, SANS);
+    const sec = f.mediaMs / 1000; text('MEDIA ' + Math.floor(sec / 60) + ':' + ('0' + (sec % 60).toFixed(2)).slice(-5), 1240, 32, 12, COL.text, MONO, 'right');
+    text(st.ordered ? (f.node.index < 0 ? 'BEFORE THE FIRST OBSERVATION' : 'OBSERVATION ' + (f.node.index + 1) + ' OF ' + st.samples.length) + ' · CAPTURE TIME UNKNOWN'
+      : 'NODE ' + (st.all.length || st.mode === 'LIVE' ? new Date(f.nodeT).toISOString().replace('T', ' ').slice(0, 19) + (st.mode === 'DEMO' ? ' (invented)' : ' UTC') : 'no clock'), 1240, 50, 11, COL.muted, MONO, 'right');
+    drawHeartbeats(f, 76, 140); drawEq(f, 228, 210); drawLane(f, 508);
+    $('frame-info').textContent = 'frame ' + f.tick + ' · ' + (f.mediaMs / 1000).toFixed(3) + ' s · state ' + ('0000000' + f.hash.toString(16)).slice(-8);
+    if (st.mode !== 'LIVE') { $('seek').value = st.durationMs ? Math.round(f.mediaMs / st.durationMs * 1000) : 0; $('clock').textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60).toFixed(1)).slice(-4); }
+  }
+
+  // ---- transport ---------------------------------------------------------------------------------------------
+  function loop(now) {
+    if (st.playing) {
+      let ms = now - st.startWall + st.offsetMs;
+      if (st.mode !== 'LIVE' && st.durationMs && ms >= st.durationMs) { if (st.mode === 'DEMO') { st.startWall = now; st.offsetMs = 0; ms = 0; st.tick = -1; startAudio(0); } else { ms = st.durationMs - 1; pause(); } }
+      const tick = Math.floor(ms * C.TICK_HZ / 1000);
+      if (st.mode === 'LIVE') { const playingAudio = st.audioOn && st.analyser && (st.node || (st.mediaEl && !st.mediaEl.paused)); if (playingAudio) st.analyser.getByteFrequencyData(st.bytes);
+        for (let t = Math.max(st.tick + 1, tick - 8); t <= tick; t++) { const slot = t & 255; st.ringTick[slot] = t; if (playingAudio) C.bandsFromAnalyser(st.bytes, st.ctx.sampleRate, st.ring.subarray(slot * C.NB, slot * C.NB + C.NB)); else st.ring.fill(0, slot * C.NB, slot * C.NB + C.NB); } }
+      if (tick !== st.tick && (!st.reduced || Math.floor(tick / 12) !== Math.floor(st.tick / 12))) { st.tick = tick; draw(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  function play() { if (st.mode === 'LIVE') { if (st.node || (st.mediaEl && !st.mediaEl.paused)) { stopAudio(); $('play').textContent = 'Play audio'; } else { startAudio(0); $('play').textContent = 'Stop audio'; } return; }
+    if (st.playing) return pause(); if (st.offsetMs >= st.durationMs - 20) { st.offsetMs = 0; st.tick = 0; } st.startWall = performance.now(); st.playing = true; startAudio(st.offsetMs); $('play').textContent = 'Pause'; }
+  function pause() { st.offsetMs = st.tick * 1000 / C.TICK_HZ; st.playing = false; stopAudio(); $('play').textContent = 'Play'; }
+  function seekTick(tick) { if (st.mode === 'LIVE') return; const max = Math.floor(st.durationMs * C.TICK_HZ / 1000) - 1; st.tick = C.clamp(tick, 0, Math.max(0, max)); st.offsetMs = st.tick * 1000 / C.TICK_HZ;
+    if (st.playing) { st.startWall = performance.now(); startAudio(st.offsetMs); } draw(); }
+
+  // ---- controls ----------------------------------------------------------------------------------------------
+  for (const m of ['LIVE', 'REPLAY', 'DEMO']) $('m-' + m.toLowerCase()).addEventListener('click', () => { st.mode = m; st.tick = 0; configure(); });
+  $('play').addEventListener('click', play);
+  $('seek').addEventListener('input', e => seekTick(Math.floor(Number(e.target.value) / 1000 * st.durationMs * C.TICK_HZ / 1000)));
+  $('f-prev').addEventListener('click', () => { if (st.playing && st.mode !== 'LIVE') pause(); seekTick(st.tick - 1); });
+  $('f-next').addEventListener('click', () => { if (st.playing && st.mode !== 'LIVE') pause(); seekTick(st.tick + 1); });
+  $('vol').addEventListener('input', e => { if (st.gain) st.gain.gain.value = Number(e.target.value) / 100; });
+  $('audio-on').addEventListener('change', e => { st.audioOn = e.target.checked; st.gate.push({ tick: st.tick + 1, on: st.audioOn }); if (!st.audioOn) stopAudio(); else if (st.playing && st.mode !== 'LIVE') startAudio(st.tick * 1000 / C.TICK_HZ);
+    $('audio-note').textContent = audioLabel() + '.'; banner(); draw(); });
+  $('audio-src').addEventListener('change', e => { st.audioSrc = e.target.value; st.tick = 0; configure(); });
+  $('audio-file').addEventListener('change', e => loadAudioFile(e.target.files[0]));
+  $('cues').addEventListener('change', configure);
+  $('reduced').addEventListener('change', e => { st.reduced = e.target.checked; draw(); });
+  mql.addEventListener('change', e => { st.reduced = e.matches; $('reduced').checked = e.matches; draw(); });
+  for (const id of ['speed', 'step']) $(id).addEventListener('change', () => { st.tick = 0; configure(); });
+  $('rec').addEventListener('change', () => { st.tick = 0; autoSpeed(); configure(); });
+  $('rec-file').addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; const body = await file.text(); let whole = null; try { whole = JSON.parse(body); } catch (err) { /* not one JSON document: read it as lines */ }
+    if (whole && whole.format_version === 1 && Array.isArray(whole.tracks) && whole.tracks.length && C.fromFixture(whole, whole.tracks[0].id, 1000)) { st.fixture = whole; st.fixtureName = 'local file ' + file.name; trackList(); }
+    else { const out = []; for (const line of body.split('\n')) { if (!line.trim()) continue; try { const s = C.normalize(JSON.parse(line), 'Local recording'); if (s) out.push(s); } catch (err) { /* a line that is not JSON is skipped */ } }
+      if (!out.length) { $('node-note').textContent = 'No observations could be read from ' + file.name + '. Expected the fixture JSON, or one herd-spectrum-sample/1 object per line.'; return; }
+      st.jsonl = out; st.jsonlName = file.name + ' (' + out.length + ' samples)'; trackList('jsonl'); }
+    st.tick = 0; autoSpeed(); configure(); });
+  $('live-go').addEventListener('click', connectLive);
+  $('verify').addEventListener('click', () => { if (st.mode === 'LIVE') { $('verify-note').textContent = 'LIVE is not a replay: its inputs arrive from the world. Record, then verify in REPLAY.'; return; }
+    const ticks = Math.floor(st.durationMs * C.TICK_HZ / 1000), a = C.digest(session(), ticks), b = C.digest(session(), ticks);
+    $('verify-note').textContent = (a === b ? 'Identical twice: ' : 'DIFFERENT: ') + ticks + ' frames, timeline digest ' + a + (a === b ? '. The same inputs and mapping give the same digest on any run.' : ' vs ' + b); });
+  $('png').addEventListener('click', () => { try { cv.toBlob(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'herd-spectrum-frame-' + st.tick + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); $('verify-note').textContent = 'Frame ' + st.tick + ' sent to your downloads. If nothing arrived, this viewer blocks downloads: open the file locally.'; } catch (e) { $('verify-note').textContent = 'This viewer blocks saving files. Open the page as a local file to save frames.'; } });
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); play(); } else if (e.code === 'ArrowRight') $('f-next').click(); else if (e.code === 'ArrowLeft') $('f-prev').click(); });
+  window.herdSpectrum = { state: st, seekTick, frame: t => C.frame(session(), t) };
+  trackList(); autoSpeed(); configure(); st.tick = 31 * C.TICK_HZ; st.offsetMs = 31000; draw(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
