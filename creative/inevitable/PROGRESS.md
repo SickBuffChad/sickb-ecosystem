@@ -58,3 +58,7 @@ Evidence: `node test-core.mjs` passes 16 checks, among them the five review case
 Did not happen: nobody has listened to it or watched it play; no browser other than headless Chrome; LIVE was never pointed at a SickB node or the public RPC; no video was exported; the storyboard cue sheet uses the proposed times, not measured ones.
 
 Blockers: none for review. Next action: independent review of `95c9b68` against the five cases, then Joshua's creative pass on look, colors and the heartbeat motion.
+
+## 2026-12-09 | Independent HERD SPECTRUM browser review
+
+Reviewed the pinned experiment at `95c9b68` against A22 in headless Chromium. All five historical fixture cases reproduced with sources fixed. A delayed LIVE response entered a replay after its final row, and changing audio sources rewound a playing replay and stopped a mock LIVE subscription. Three additional findings cover residual work animation, mute after backward seeking and evidence fields omitted from the replay digest. Interactive acceptance remains open pending fixes and a rerun. The report gives reproduction steps and the conditions for a fixed-input film capture. [Independent results](HERD-SPECTRUM-REVIEW-95c9b68.md)

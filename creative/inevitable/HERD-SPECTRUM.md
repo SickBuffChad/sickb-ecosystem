@@ -37,4 +37,4 @@ An earlier in-chat silent simulated concept demonstrated intended independence o
 
 ## December 9 evidence handoff
 
-The [replay fixture](replay/node-runner-observations.json) now supplies six historical sequences for the standalone prototype. Use the [clock rules and independent review cases](EVIDENCE-AND-REPLAY.md#fixture-and-playback) when connecting the renderer. Fable's implementation review is pending.
+The [replay fixture](replay/node-runner-observations.json) now supplies six historical sequences for the standalone prototype. Use the [clock rules and independent review cases](EVIDENCE-AND-REPLAY.md#fixture-and-playback) when connecting the renderer. The [independent review of Fable's implementation](HERD-SPECTRUM-REVIEW-95c9b68.md) records the five historical passes and the outstanding interactive defects.

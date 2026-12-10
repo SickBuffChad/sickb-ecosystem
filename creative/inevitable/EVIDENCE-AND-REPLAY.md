@@ -31,7 +31,7 @@ Keep raw archives, collector reports, screenshots, operational logs/configuratio
 
 ## Independent HERD SPECTRUM review status
 
-At creative revision `a06c14d`, the shared tree contained the concept and four companion documents. No Fable implementation or reviewable PR was located in the shared repository during this pass. The earlier website ambient visualization and Spotify iframe are separate components. The ambient component has no measured audio FFT. Neither constitutes an implementation result for Fable. Review status is **pending a source revision or standalone artifact**. [Concept and acceptance criteria](HERD-SPECTRUM.md)
+The independent browser review of Fable's implementation at `95c9b68` reproduced all five historical cases below. Interactive source switching, disconnect/reset animation, mute after seeking and the verification digest have open findings. [Results and reproductions](HERD-SPECTRUM-REVIEW-95c9b68.md) · [Concept and acceptance criteria](HERD-SPECTRUM.md)
 
 | Offline check for Fable's handoff | Expected observation |
 | --- | --- |
@@ -41,4 +41,4 @@ At creative revision `a06c14d`, the shared tree contained the concept and four c
 | Inspect the final Windows 0.1.0 and migration frames | Show the reported matches, rounded progress and remaining latest-head gaps of 13 and 80 respectively. Preserve unknown exact safe height and the earlier migration sample's pending safe comparison. |
 | Seek from the fresh-install verification to the final restart sample | At 104,391 show a reported reset and rebuilding. Clear the previous match badges. End on the last recorded observation. |
 
-For the eventual review, record the exact implementation revision, input fixture, audio input class, playback mapping and observed result for each check. All five checks above are expectations awaiting implementation.
+The [review record](HERD-SPECTRUM-REVIEW-95c9b68.md#five-acceptance-checks) gives the mapping, inputs and observed result for each expectation.
