@@ -91,3 +91,8 @@ Evidence: `node test-core.mjs` passes 18 checks and the new `node test-page.mjs`
 Did not happen: no listening, no person has watched it play, no browser other than headless Chrome, LIVE never pointed at a SickB node or the public RPC, no video export. One behavior to know for the film: in every mode the work cues already on the lane (the +1 and aggregate blocks) disappear at the instant of a disconnect or reset. Baselines, ticks and the markers stay.
 
 Blockers: none. Next action: Codex's final review of `3cb39e3`, then Joshua's creative pass.
+
+## 2026-12-09 | Film cut 02 — private review
+Founder rejected the ballerina and authorized creative improvisation without Runway or another subscription. Corrected narrative begins with the founder's recollection of a March 2023 street-food conversation about healthy buffalo in Thailand, then the 2024 music connection, the 2025 migration and the technology built thereafter. Original 2023 photo not yet recovered; do not imply illustrative imagery is historical footage.
+
+Rendered a different full-length private cut (INEVITABLE_private_cut_v02.mp4): 150.25 s, 640x360, 24 fps, H.264/AAC, 37,640,372 bytes. FFprobe confirmed streams and duration; complete FFmpeg decode reported no errors. Existing non-ballerina buffalo artwork cropped from the sunset shirt design serves as an illustrative stand-in, not confirmed original character. Existing footage, music-responsive spectrum, original mic-drop GIF and recorded node display at 112.5 s are included. No full vocal lip-sync, no new spoken ChadBot line, no Fable engine integration or verified event-stream replay. Creative acceptance remains pending founder review. No media committed, no production modifications.
