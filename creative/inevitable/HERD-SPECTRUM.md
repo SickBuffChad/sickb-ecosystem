@@ -34,3 +34,7 @@ Suggested conceptual sample: elapsed_ms, source_label, local_height, sampled_ref
 - Video should feel continuous and cinematic, not static title cards. The main drop is a cue for the renderer's visual reveal, not a command to increment actual block numbers.
 
 An earlier in-chat silent simulated concept demonstrated intended independence of EQ and block motion; it was not a verified running implementation. No production code, live audio analyzer or telemetry replay package exists in this branch yet. Next: recover actual assets/telemetry, establish offline test fixture with cleared data, build standalone prototype separately, then review before any integration.
+
+## December 9 evidence handoff
+
+The [replay fixture](replay/node-runner-observations.json) now supplies six historical sequences for the standalone prototype. Use the [clock rules and independent review cases](EVIDENCE-AND-REPLAY.md#fixture-and-playback) when connecting the renderer. Fable's implementation review is pending.

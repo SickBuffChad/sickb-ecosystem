@@ -1,0 +1,312 @@
+{
+  "format_version": 1,
+  "mode": "REPLAY",
+  "chain_id": 5016,
+  "source_repository": "SickBuffChad/sickb-ecosystem",
+  "source_revision": "d2526dd13adf99caf077d01e4e50b426dd396ee5",
+  "sources": {
+    "reconstruction": "docs/independent-mainnet-reconstruction-2026-12-03.md",
+    "overnight": "docs/node-lab-overnight-recovery-2026-12-06.md",
+    "release": "docs/node-runner-community-release-2026-12-07.md",
+    "migration": "evidence/windows-node-migration-2026-12-09.md",
+    "lifecycle": "evidence/windows-node-lifecycle-2026-12-09.md",
+    "buffabull": "evidence/genesis-block-10-readback-2026-12-09.md"
+  },
+  "tracks": [
+    {
+      "id": "dec03-genesis-reconstruction",
+      "source": "reconstruction",
+      "section": "Observed timeline",
+      "clock": "recorded",
+      "observations": [
+        {
+          "observed_at": "2026-12-03T19:41:01.018Z",
+          "event": "nitro_started"
+        },
+        {
+          "observed_at": "2026-12-03T19:41:02.105Z",
+          "event": "genesis_initialization_began"
+        },
+        {
+          "observed_at": "2026-12-03T19:41:02.113Z",
+          "event": "genesis_written",
+          "local_height": 0
+        },
+        {
+          "observed_at": "2026-12-03T19:41:05.170Z",
+          "event": "inbox_tracker",
+          "batch_count": 1,
+          "message_count": 1
+        },
+        {
+          "observed_at": "2026-12-03T20:24:45.616Z",
+          "event": "inbox_tracker",
+          "batch_count": 1511,
+          "message_count": 111118,
+          "parent_height": 505164963
+        },
+        {
+          "observed_at": "2026-12-03T20:24:46.618Z",
+          "event": "block_created",
+          "local_height": 111117
+        },
+        {
+          "observed_at": "2026-12-03T20:37:15.557Z",
+          "event": "da_retrieval_timeout"
+        },
+        {
+          "observed_at": "2026-12-03T20:43:08.805Z",
+          "event": "parent_header_request_timeout"
+        },
+        {
+          "observed_at": "2026-12-03T21:00:50.964Z",
+          "event": "controlled_shutdown_started"
+        },
+        {
+          "observed_at": "2026-12-03T21:00:51.367Z",
+          "event": "nitro_restarted"
+        },
+        {
+          "observed_at": "2026-12-03T21:00:54.333Z",
+          "event": "saved_block_loaded",
+          "local_height": 111117
+        },
+        {
+          "observed_at": "2026-12-03T21:40:38.970Z",
+          "event": "inbox_tracker",
+          "batch_count": 1527,
+          "message_count": 306979,
+          "parent_height": 522550529
+        },
+        {
+          "observed_at": "2026-12-03T21:40:39.628Z",
+          "event": "block_created",
+          "local_height": 111118
+        },
+        {
+          "observed_at": "2026-12-03T21:49:08.911Z",
+          "event": "inbox_tracker",
+          "batch_count": 2113,
+          "message_count": 366397
+        },
+        {
+          "observed_at": "2026-12-03T21:49:09.510Z",
+          "event": "inbox_tracker",
+          "batch_count": 2114,
+          "message_count": 366507,
+          "parent_height": 529875646
+        },
+        {
+          "observed_at": "2026-12-03T21:49:11.390Z",
+          "event": "inbox_tracker",
+          "batch_count": 2115,
+          "message_count": 366674,
+          "parent_height": 529890135
+        },
+        {
+          "observed_at": "2026-12-03T21:49:12.392Z",
+          "event": "block_created",
+          "local_height": 366673
+        }
+      ]
+    },
+    {
+      "id": "dec06-lid-resume",
+      "source": "overnight",
+      "section": "Result and provenance",
+      "clock": "recorded",
+      "observations": [
+        {
+          "observed_at": "2026-12-06T12:18:10-06:00",
+          "state": "Connection unavailable",
+          "local_height": 374308,
+          "published_blocks_remaining": 1031,
+          "parent_connection": "Lost"
+        },
+        {
+          "observed_at": "2026-12-06T12:18:27-06:00",
+          "state": "Catching up",
+          "local_height": 374308,
+          "published_blocks_remaining": 1031,
+          "parent_connection": "OK"
+        },
+        {
+          "observed_at": "2026-12-06T12:19:00-06:00",
+          "state": "Published history verified",
+          "local_height": 375339,
+          "published_blocks_remaining": 0,
+          "parent_connection": "OK",
+          "reference_latest_height": 375406
+        }
+      ]
+    },
+    {
+      "id": "dec07-windows-fresh-install",
+      "source": "release",
+      "section": "Reconstruction observations",
+      "clock": "order_only",
+      "observations": [
+        {
+          "observed_at": null,
+          "local_height": 10,
+          "reference_latest_height": 378605,
+          "display_percent": "0.00",
+          "state": "Starting"
+        },
+        {
+          "observed_at": null,
+          "local_height": 11054,
+          "reference_latest_height": 378612,
+          "display_percent": "2.92",
+          "state": "Reconstructing"
+        },
+        {
+          "observed_at": null,
+          "local_height": 111117,
+          "reference_latest_height": 378625,
+          "display_percent": "29.35",
+          "state": "Reconstruction, watching for advancement",
+          "seconds_since_last_advance": 178
+        },
+        {
+          "observed_at": null,
+          "local_height": 258010,
+          "reference_latest_height": 378629,
+          "display_percent": "68.14",
+          "state": "Reconstructing",
+          "reported_window": {
+            "seconds": 16,
+            "local_height_delta": 8506,
+            "processed_batch_delta": 38
+          }
+        },
+        {
+          "observed_at": null,
+          "local_height": 378625,
+          "reference_latest_height": 378638,
+          "display_percent": "100.00",
+          "state": "FOLLOWING; synchronized, history verified",
+          "safe_coverage": "covered",
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match"
+        }
+      ]
+    },
+    {
+      "id": "dec09-migration",
+      "source": "migration",
+      "section": "Local dashboard observations",
+      "clock": "order_only",
+      "observations": [
+        {
+          "observed_at": null,
+          "local_height": 380497,
+          "reference_latest_height": 381350,
+          "display_percent": "99.78",
+          "state": "Recovering from saved state",
+          "safe_coverage": "catching_up",
+          "safe_hash_status": "not_yet_verified",
+          "checkpoint_306978_status": "match"
+        },
+        {
+          "observed_at": null,
+          "local_height": 381279,
+          "reference_latest_height": 381359,
+          "display_percent": "99.98",
+          "state": "Synchronized · history verified",
+          "safe_coverage": "covered",
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match",
+          "reported_window": {
+            "seconds": 16,
+            "local_height_delta": 782,
+            "local_safe_height_delta": 782
+          }
+        }
+      ]
+    },
+    {
+      "id": "dec09-migrated-lifecycle",
+      "source": "lifecycle",
+      "section": "Measured evidence",
+      "clock": "recorded",
+      "observations": [
+        {
+          "observed_at": "2026-12-09T18:42:17Z",
+          "event": "migrated_node",
+          "local_height": 381562,
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match"
+        },
+        {
+          "observed_at": "2026-12-09T19:19:35Z",
+          "event": "post_restart_both_matches",
+          "local_height": 381562,
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match"
+        },
+        {
+          "observed_at": "2026-12-09T19:49:23Z",
+          "event": "healthy_after_reported_sleep_wake",
+          "local_height": 381663,
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match"
+        }
+      ]
+    },
+    {
+      "id": "dec09-fresh-install-and-restart",
+      "source": "lifecycle",
+      "section": "What was demonstrated / Measured evidence",
+      "clock": "recorded",
+      "observations": [
+        {
+          "observed_at": "2026-12-09T21:24:20Z",
+          "event": "fresh_install_verified",
+          "local_height": 381812,
+          "safe_hash_status": "match",
+          "checkpoint_306978_status": "match",
+          "persisted_state_status": "verified"
+        },
+        {
+          "observed_at": "2026-12-09T21:36:30Z",
+          "event": "reconstructing_after_reported_genesis_reset",
+          "local_height": 104391,
+          "saved_state_recovery": "failed"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "source": "reconstruction",
+      "section": "Exact historical checkpoint match",
+      "observed_at": null,
+      "block_height": 306978,
+      "block_timestamp": "2026-11-09T02:57:37Z",
+      "expected_hash": "0xc14759cc06f2cc0c0d98073f4b0f9dd651e570fd1b38ab12060afd1d04ab24da",
+      "returned_hash": "0xc14759cc06f2cc0c0d98073f4b0f9dd651e570fd1b38ab12060afd1d04ab24da",
+      "comparison": "match"
+    },
+    {
+      "source": "reconstruction",
+      "section": "Observed timeline",
+      "observed_at": null,
+      "event": "later_rpc_response",
+      "eth_syncing": false
+    },
+    {
+      "source": "buffabull",
+      "section": "Result / As-of reference",
+      "observed_at": "2026-12-09T15:57:42Z",
+      "event": "external_public_rpc_readback",
+      "contributor": "BuffaBull",
+      "block_height": 10,
+      "block_hash": "0xe1795c3080e517d228eab2b03f00aad9d346c13bff6d37cc614628cae40fe18b",
+      "reference_latest_height": 381350,
+      "message_bytes": 907,
+      "dedication_sha256": "df41ef3015e9f73f7154a0755c76189a7173e8d6be95a290ed0e9fa892e0b1fa",
+      "receipt_status": "success"
+    }
+  ]
+}
