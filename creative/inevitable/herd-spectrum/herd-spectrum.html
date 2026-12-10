@@ -68,7 +68,7 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
 
 <section class="card" aria-labelledby="h-replay"><h2 id="h-replay">FRAMES AND DETERMINISM</h2>
 <div class="row"><button type="button" class="btn" id="f-prev" aria-label="Previous frame">◀ frame</button><button type="button" class="btn" id="f-next" aria-label="Next frame">frame ▶</button><button type="button" class="btn" id="verify">Verify replay</button><button type="button" class="btn" id="png">Save frame</button></div>
-<p class="mono" id="frame-info">frame 0</p><p class="note" id="verify-note">In REPLAY and DEMO every frame is computed from the frame number alone. Verify renders the whole timeline twice and compares.</p></section>
+<p class="mono" id="frame-info">frame 0</p><p class="note" id="verify-note">In REPLAY and DEMO every frame is computed from the frame number alone. Verify computes the whole timeline twice and compares a digest of what each frame displays: the EQ, every drawn event and every node field.</p></section>
 </div>
 <p class="note">Experimental. Heartbeat lines are symbolic and measure nothing. Music changes how things look, never a counter. No audio is read from Spotify or any embedded player.</p>
 </div>
@@ -248,6 +248,7 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
   }
 
   // ---- one frame, from the frame number alone -------------------------------------------------------------------
+  const HASHED_FIELDS = ['conn', 'safe', 'safeHash', 'checkpoint', 'parent', 'percent', 'remaining', 'source'];
   /** session: { env(tick, band) -> 0..255, samples (states), events, staleMs, t0, speed, cues|null, derive } */
   function frame(session, tick) {
     const mediaMs = tick * 1000 / TICK_HZ, cells = new Array(NB), peaks = new Array(NB); let bassSum = 0;
@@ -262,20 +263,27 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
     const reveal = c ? 0.42 + 0.58 * smooth(c.drop, c.drop + 1200, mediaMs) * (1 - smooth(c.outro, c.outro + 2500, mediaMs)) : 1;
     const hb = c ? { second: c.hb2, third: c.hb3, period: c.periodMs } : { second: 4000, third: 8000, period: 1000 };
     const nodeT = session.t0 + mediaMs * session.speed, node = nodeAt(session.samples, nodeT, session.staleMs, session.derive !== false), blocks = [];
-    let lastEvent = null, nextMs = null;
+    // A lost connection or a height reset ends the segment: work cues from before it are no longer drawn. The transition itself and all other recorded marks stay.
+    let lastEvent = null, nextMs = null, ended = false;
     for (let i = session.events.length - 1; i >= 0; i--) { const e = session.events[i], m = (e.t - session.t0) / session.speed; if (m > mediaMs) { nextMs = m; continue; }
       if (!lastEvent) lastEvent = e;
-      const x = GATE_X - (mediaMs - m) * PX_PER_MS; if (x < -260) break; blocks.push({ e, x: Math.round(x * 2) / 2, row: e.id & 1, age: mediaMs - m }); }
+      const x = GATE_X - (mediaMs - m) * PX_PER_MS; if (x < -260) break;
+      if (ended && (e.kind === 'block' || e.kind === 'aggregate')) continue; if (e.kind === 'lost' || e.kind === 'reset') ended = true;
+      blocks.push({ e, x: Math.round(x * 2) / 2, row: e.id & 1, age: mediaMs - m }); }
     let h = 2166136261 >>> 0; const mix = v => { h ^= v & 0xffff; h = Math.imul(h, 16777619) >>> 0; }, mix32 = v => { v = v === null || v === undefined ? 0xfffff : v; mix(v); mix(v >>> 16); };
     mix32(tick); for (let b = 0; b < NB; b++) { mix(cells[b]); mix(peaks[b]); } mix(Math.round(bass * 1000)); mix(Math.round(converge * 1000)); mix(Math.round(reveal * 1000));
-    for (const bl of blocks) { mix(bl.e.id); mix(Math.round(bl.x * 2)); mix32(bl.e.to); mix32(bl.e.delta); }
-    mix(node.index + 1); mix32(node.sample ? node.sample.local : null); mix32(node.sample ? node.sample.reference : null); mix(lastEvent ? lastEvent.id + 1 : 0); for (let i = 0; i < node.status.length; i++) mix(node.status.charCodeAt(i));
+    // The hash covers what a frame displays: the EQ, the motif values, every drawn event with its numbers, every node field on the status line, and the quoted record.
+    const mixS = v => { v = v === null || v === undefined ? '\u0000' : String(v); mix(v.length); for (let i = 0; i < v.length; i++) mix(v.charCodeAt(i)); };
+    for (const bl of blocks) { const e = bl.e; mix(e.id); mix(Math.round(bl.x * 2)); mixS(e.kind); mix32(e.from); mix32(e.to); mix32(e.delta); mixS(e.dt); mixS(e.conn); mixS(e.parent); mixS(e.after); }
+    const ns = node.sample; mix(node.index + 1); mixS(node.status); mixS(session.speed);
+    if (ns) { mix32(ns.local); mix32(ns.reference); for (const k of HASHED_FIELDS) mixS(ns[k]); }
+    if (lastEvent) { mix(lastEvent.id + 1); mixS(lastEvent.recorded); mixS(lastEvent.detail); }
     return { tick, mediaMs, cells, peaks, bass, converge, reveal, hb, node, nodeT, blocks, lastEvent, nextMs, hash: h };
   }
   function digest(session, ticks) { let h = 2166136261 >>> 0; for (let t = 0; t < ticks; t++) { h ^= frame(session, t).hash; h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
 
   Object.assign(root, { TICK_HZ, NB, CELLS, GATE_X, PX_PER_MS, rng, clamp, smooth, fft, bandEdges, analyzeBuffer, bandsFromAnalyser, synthDemo, STORY_CUES,
-    sample, normalize, fromFixture, staleAfter, buildEvents, nodeAt, demoTelemetry, frame, digest });
+    sample, normalize, fromFixture, staleAfter, buildEvents, nodeAt, demoTelemetry, frame, digest, HASHED_FIELDS });
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.HerdCore = {}));
 </script>
 
@@ -290,14 +298,13 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
   const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
   const st = { mode: 'DEMO', playing: false, startWall: 0, offsetMs: 0, durationMs: 0, tick: 0, audioOn: true, reduced: mql.matches,
     synth: null, synthEnv: null, synthBuf: null, fileBuf: null, fileEnv: null, fileName: '', audioSrc: 'synth', ctx: null, gain: null, node: null, analyser: null, bytes: null, mediaEl: null,
-    ring: new Uint8Array(256 * C.NB), ringTick: new Int32Array(256).fill(-1), gate: [], all: [], samples: [], events: [], rows: new Map(), staleMs: 90000, t0: 0, speed: 1, ordered: false, derive: true, cues: null,
-    fixture: JSON.parse($('hs-fixture').textContent), fixtureName: 'shared fixture', jsonl: null, jsonlName: '', liveTimer: 0, liveErr: '', recLabel: '' };
+    ring: new Uint8Array(256 * C.NB), ringTick: new Int32Array(256).fill(-1), all: [], samples: [], events: [], rows: new Map(), staleMs: 90000, t0: 0, speed: 1, ordered: false, derive: true, cues: null,
+    fixture: JSON.parse($('hs-fixture').textContent), fixtureName: 'shared fixture', jsonl: null, jsonlName: '', liveTimer: 0, liveErr: '', liveGen: 0, liveAborts: new Set(), audioJob: 0, spanMs: 0, liveAudio: false, recLabel: '' };
   $('reduced').checked = st.reduced;
 
   // ---- session inputs ----------------------------------------------------------------------------------------
-  function gateOn(tick) { let on = true; for (const gEv of st.gate) { if (gEv.tick <= tick) on = gEv.on; else break; } return on; }
-  function env(tick, band) {
-    if (tick < 0 || !gateOn(tick)) return 0;
+  function env(tick, band) { // "Audio on" is one current setting: while it is off the EQ rests on every frame, whichever way the playhead moved
+    if (tick < 0 || !st.audioOn) return 0;
     if (st.mode === 'LIVE') { const slot = tick & 255; return st.ringTick[slot] === tick ? st.ring[slot * C.NB + band] : 0; }
     const e = st.audioSrc === 'file' ? st.fileEnv : st.synthEnv; if (!e || !e.ticks) return 0;
     const t = st.mode === 'DEMO' ? tick % e.ticks : tick; return t < e.ticks ? e.bands[t * C.NB + band] : 0;
@@ -325,26 +332,40 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
     if (s && s.length) { const span = (s[s.length - 1].t - s[0].t) / 1000; $('speed').value = span <= 90 ? 1 : Math.ceil(span / 50); }
   }
 
+  const audioMs = () => st.audioSrc === 'file' ? (st.fileEnv ? st.fileEnv.ticks * 1000 / C.TICK_HZ : 0) : st.synth.durationMs;
+  const audioPlaying = () => !!(st.node || (st.mediaEl && !st.mediaEl.paused));
+  /** Mode, recording, speed or spacing changed: a new telemetry session from its start. Any LIVE subscription ends here. */
   function configure() {
-    stopAudio(); clearInterval(st.liveTimer); st.playing = false; st.offsetMs = 0; st.gate = st.audioOn ? [] : [{ tick: 0, on: false }]; st.liveErr = '';
+    stopLive(); stopAudio(); st.playing = false; st.liveAudio = false; st.offsetMs = 0; st.tick = 0; st.liveErr = '';
     for (const m of ['live', 'replay', 'demo']) $('m-' + m).setAttribute('aria-pressed', String(st.mode === m.toUpperCase()));
     $('node-demo').hidden = st.mode !== 'DEMO'; $('node-replay').hidden = st.mode !== 'REPLAY'; $('node-live').hidden = st.mode !== 'LIVE'; $('seek-row').hidden = st.mode === 'LIVE';
-    ensureSynth();
-    const audioMs = st.audioSrc === 'file' ? (st.fileEnv ? st.fileEnv.ticks * 1000 / C.TICK_HZ : 0) : st.synth.durationMs;
-    const cueSel = $('cues').value; st.cues = cueSel === 'demo' ? st.synth.cues : cueSel === 'story' ? C.STORY_CUES : null;
-    if (st.mode === 'DEMO') { st.durationMs = audioMs || st.synth.durationMs; setTelemetry(C.demoTelemetry(5016, st.durationMs), 1, 4000);
+    ensureSynth(); setCues();
+    if (st.mode === 'DEMO') { st.durationMs = Math.max(st.synth.durationMs, audioMs()); setTelemetry(C.demoTelemetry(5016, st.durationMs), 1, 4000);
       $('mode-note').textContent = 'Everything on the block lane is invented and says so. Loops.'; $('node-note').textContent = ''; }
     else if (st.mode === 'REPLAY') { const v = $('rec').value, speed = C.clamp(Math.round(Number($('speed').value) || 1), 1, 100000), step = C.clamp(Math.round(Number($('step').value) || 8), 1, 60);
       if (v === 'jsonl') { setTelemetry(st.jsonl, speed, C.staleAfter(st.jsonl)); st.recLabel = st.jsonlName; }
       else { const tr = C.fromFixture(st.fixture, v.slice(3), step * 1000) || { samples: [], ordered: false, id: 'unreadable' }; setTelemetry(tr.samples, tr.ordered ? 1 : speed, Infinity, { ordered: tr.ordered, derive: false }); st.recLabel = tr.id + ' from the ' + st.fixtureName; }
-      const span = st.all.length ? (st.all[st.all.length - 1].t - st.t0) / st.speed + 6000 : 0; st.durationMs = Math.max(audioMs, span, 1000); $('speed-row').hidden = st.ordered; $('step-row').hidden = !st.ordered;
+      st.spanMs = st.all.length ? (st.all[st.all.length - 1].t - st.t0) / st.speed + 6000 : 0; st.durationMs = Math.max(audioMs(), st.spanMs, 1000); $('speed-row').hidden = st.ordered; $('step-row').hidden = !st.ordered;
       $('mode-note').textContent = st.ordered ? 'These observations were published in order with no capture times. The spacing on screen is an editing choice and is labeled so.' : 'Recorded observations on their own clock. The speed you set stays on screen.';
       $('node-note').textContent = st.all.length + ' observations. Nothing is drawn between them except the time passing.'; }
     else { st.durationMs = 0; setTelemetry([], 1, 90000); st.startWall = performance.now(); st.t0 = Date.now(); st.tick = 0; st.playing = true; st.ringTick.fill(-1);
       $('mode-note').textContent = 'The node clock is the wall clock. Audio plays or stops without touching it.';
       $('node-note').textContent = 'Read-only. Enter an endpoint you are allowed to read. A page opened from claude.ai cannot reach other hosts; open the file locally for LIVE.'; }
-    $('play').textContent = st.mode === 'LIVE' ? 'Play audio' : 'Play'; $('audio-file').hidden = st.audioSrc !== 'file';
-    $('audio-note').textContent = audioLabel() + '. A local file never leaves this computer.'; banner(); draw();
+    $('play').textContent = st.mode === 'LIVE' ? 'Play audio' : 'Play'; audioNotes(); banner(); draw();
+  }
+  function setCues() { const v = $('cues').value; st.cues = v === 'demo' ? st.synth.cues : v === 'story' ? C.STORY_CUES : null; }
+  function audioNotes() { $('audio-file').hidden = st.audioSrc !== 'file'; $('audio-note').textContent = audioLabel() + '. A local file never leaves this computer.'; }
+  /** Audio source, audio file, audio switch or cue sheet changed. The telemetry clock, the observations, the playhead and a LIVE subscription stay exactly as they are. */
+  function retune() {
+    setCues();
+    if (st.mode === 'LIVE') { stopAudio(); if (st.liveAudio) startAudio(performance.now() - st.startWall); }
+    else {
+      if (st.mode === 'REPLAY') st.durationMs = Math.max(audioMs(), st.spanMs, 1000);
+      else { const was = st.durationMs; st.durationMs = Math.max(st.synth.durationMs, audioMs()); if (st.durationMs !== was) setTelemetry(C.demoTelemetry(5016, st.durationMs), 1, 4000); }   // the simulated script only gets longer or shorter; what it already said is unchanged
+      const ticks = Math.max(1, Math.floor(st.durationMs * C.TICK_HZ / 1000)); if (st.tick >= ticks) st.tick = st.mode === 'DEMO' ? st.tick % ticks : ticks - 1;
+      st.offsetMs = st.tick * 1000 / C.TICK_HZ; if (st.playing) { st.startWall = performance.now(); startAudio(st.offsetMs); } else stopAudio();
+    }
+    audioNotes(); banner(); draw();
   }
   const speedWords = () => st.speed === 1 ? 'original speed' : '1 s shown = ' + fmt(st.speed) + ' s recorded';
   function banner() {
@@ -370,29 +391,32 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
     } catch (e) { $('audio-note').textContent = 'This browser refused audio playback: ' + e.message; }
   }
   async function loadAudioFile(file) {
-    if (!file) return; $('audio-note').textContent = 'Reading ' + file.name + ' on this computer…';
+    if (!file) return; const job = ++st.audioJob; $('audio-note').textContent = 'Reading ' + file.name + ' on this computer…';
     try { const ac = ctx(), data = await file.arrayBuffer();
       if (st.mediaEl) URL.revokeObjectURL(st.mediaEl.src); else { st.mediaEl = new Audio(); st.mediaEl.loop = true; ac.createMediaElementSource(st.mediaEl).connect(st.analyser); }
       st.mediaEl.src = URL.createObjectURL(file);
-      const buf = await ac.decodeAudioData(data); if (buf.duration > 1200) throw new Error('longer than 20 minutes');
+      const buf = await ac.decodeAudioData(data); if (job !== st.audioJob) return; if (buf.duration > 1200) throw new Error('longer than 20 minutes');
       const mono = new Float32Array(buf.length); for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) mono[i] += d[i] / buf.numberOfChannels; }
-      st.fileBuf = buf; st.fileEnv = C.analyzeBuffer(mono, buf.sampleRate); st.fileName = file.name; st.tick = 0; configure();
-    } catch (e) { st.fileBuf = null; st.fileEnv = null; st.fileName = ''; configure(); $('audio-note').textContent = 'Could not read that file as audio (' + e.message + ').'; }
+      st.fileBuf = buf; st.fileEnv = C.analyzeBuffer(mono, buf.sampleRate); st.fileName = file.name; retune();
+    } catch (e) { if (job !== st.audioJob) return; st.fileBuf = null; st.fileEnv = null; st.fileName = ''; retune(); $('audio-note').textContent = 'Could not read that file as audio (' + e.message + ').'; }
   }
 
   // ---- live node ---------------------------------------------------------------------------------------------
   function pushLive(s) { const last = st.all[st.all.length - 1]; if (s.conn !== 'ok' && last && last.conn !== 'ok') return;
     st.all.push(s); if (st.all.length > 4000) st.all.splice(0, 1000); st.samples = st.all; st.events = C.buildEvents(st.all, st.staleMs, false); layoutLabels(); }
+  /** Ends the current LIVE subscription. Requests still in flight are aborted, and whatever they return later is ignored. */
+  function stopLive() { st.liveGen++; clearInterval(st.liveTimer); st.liveTimer = 0; for (const ac of st.liveAborts) ac.abort(); st.liveAborts.clear(); }
   function connectLive() {
-    clearInterval(st.liveTimer); const url = $('live-url').value.trim(), kind = $('live-kind').value; let host = '';
+    if (st.mode !== 'LIVE') return; stopLive(); const gen = st.liveGen, url = $('live-url').value.trim(), kind = $('live-kind').value; let host = '', asked = 0, used = 0;
     try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw new Error('scheme'); host = u.host; } catch (e) { st.liveErr = 'enter a full http(s) address'; banner(); return; }
     st.all = []; st.samples = []; st.events = []; st.rows = new Map();
-    const poll = async () => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+    // A reply counts only for the subscription that asked (same gen, still LIVE) and only if no later request has already been answered.
+    const poll = async () => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000), seq = ++asked, mine = () => gen === st.liveGen && st.mode === 'LIVE' && seq > used; st.liveAborts.add(ac);
       try { const r = await fetch(url, kind === 'rpc' ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}', signal: ac.signal, cache: 'no-store' } : { signal: ac.signal, cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status); const s = C.normalize(await r.json(), (kind === 'rpc' ? 'RPC head from ' : 'Status from ') + host, Date.now()); if (!s) throw new Error('unrecognized answer');
-        if (kind === 'status') s.t = Math.min(s.t, Date.now()); st.liveErr = ''; pushLive(s);
-      } catch (e) { st.liveErr = 'no answer from ' + host; pushLive(C.sample({ t: Date.now(), source: host, conn: 'disconnected' })); }
-      finally { clearTimeout(to); banner(); } };
+        if (!r.ok) throw new Error('HTTP ' + r.status); const s = C.normalize(await r.json(), (kind === 'rpc' ? 'RPC head from ' : 'Status from ') + host, Date.now()); if (!mine()) return; if (!s) throw new Error('unrecognized answer');
+        used = seq; if (kind === 'status') s.t = Math.min(s.t, Date.now()); st.liveErr = ''; pushLive(s);
+      } catch (e) { if (!mine()) return; used = seq; st.liveErr = 'no answer from ' + host; pushLive(C.sample({ t: Date.now(), source: host, conn: 'disconnected' })); }
+      finally { clearTimeout(to); st.liveAborts.delete(ac); if (gen === st.liveGen) banner(); } };
     poll(); st.liveTimer = setInterval(poll, 5000);
   }
 
@@ -492,44 +516,43 @@ label{font-size:12px;color:#d5cddd;display:inline-flex;gap:6px;align-items:cente
       let ms = now - st.startWall + st.offsetMs;
       if (st.mode !== 'LIVE' && st.durationMs && ms >= st.durationMs) { if (st.mode === 'DEMO') { st.startWall = now; st.offsetMs = 0; ms = 0; st.tick = -1; startAudio(0); } else { ms = st.durationMs - 1; pause(); } }
       const tick = Math.floor(ms * C.TICK_HZ / 1000);
-      if (st.mode === 'LIVE') { const playingAudio = st.audioOn && st.analyser && (st.node || (st.mediaEl && !st.mediaEl.paused)); if (playingAudio) st.analyser.getByteFrequencyData(st.bytes);
+      if (st.mode === 'LIVE') { const playingAudio = st.audioOn && st.analyser && audioPlaying(); if (playingAudio) st.analyser.getByteFrequencyData(st.bytes);
         for (let t = Math.max(st.tick + 1, tick - 8); t <= tick; t++) { const slot = t & 255; st.ringTick[slot] = t; if (playingAudio) C.bandsFromAnalyser(st.bytes, st.ctx.sampleRate, st.ring.subarray(slot * C.NB, slot * C.NB + C.NB)); else st.ring.fill(0, slot * C.NB, slot * C.NB + C.NB); } }
       if (tick !== st.tick && (!st.reduced || Math.floor(tick / 12) !== Math.floor(st.tick / 12))) { st.tick = tick; draw(); }
     }
     requestAnimationFrame(loop);
   }
-  function play() { if (st.mode === 'LIVE') { if (st.node || (st.mediaEl && !st.mediaEl.paused)) { stopAudio(); $('play').textContent = 'Play audio'; } else { startAudio(0); $('play').textContent = 'Stop audio'; } return; }
+  function play() { if (st.mode === 'LIVE') { st.liveAudio = !st.liveAudio; if (st.liveAudio) startAudio(performance.now() - st.startWall); else stopAudio(); $('play').textContent = st.liveAudio ? 'Stop audio' : 'Play audio'; return; }
     if (st.playing) return pause(); if (st.offsetMs >= st.durationMs - 20) { st.offsetMs = 0; st.tick = 0; } st.startWall = performance.now(); st.playing = true; startAudio(st.offsetMs); $('play').textContent = 'Pause'; }
   function pause() { st.offsetMs = st.tick * 1000 / C.TICK_HZ; st.playing = false; stopAudio(); $('play').textContent = 'Play'; }
   function seekTick(tick) { if (st.mode === 'LIVE') return; const max = Math.floor(st.durationMs * C.TICK_HZ / 1000) - 1; st.tick = C.clamp(tick, 0, Math.max(0, max)); st.offsetMs = st.tick * 1000 / C.TICK_HZ;
     if (st.playing) { st.startWall = performance.now(); startAudio(st.offsetMs); } draw(); }
 
   // ---- controls ----------------------------------------------------------------------------------------------
-  for (const m of ['LIVE', 'REPLAY', 'DEMO']) $('m-' + m.toLowerCase()).addEventListener('click', () => { st.mode = m; st.tick = 0; configure(); });
+  for (const m of ['LIVE', 'REPLAY', 'DEMO']) $('m-' + m.toLowerCase()).addEventListener('click', () => { st.mode = m; configure(); });
   $('play').addEventListener('click', play);
   $('seek').addEventListener('input', e => seekTick(Math.floor(Number(e.target.value) / 1000 * st.durationMs * C.TICK_HZ / 1000)));
   $('f-prev').addEventListener('click', () => { if (st.playing && st.mode !== 'LIVE') pause(); seekTick(st.tick - 1); });
   $('f-next').addEventListener('click', () => { if (st.playing && st.mode !== 'LIVE') pause(); seekTick(st.tick + 1); });
   $('vol').addEventListener('input', e => { if (st.gain) st.gain.gain.value = Number(e.target.value) / 100; });
-  $('audio-on').addEventListener('change', e => { st.audioOn = e.target.checked; st.gate.push({ tick: st.tick + 1, on: st.audioOn }); if (!st.audioOn) stopAudio(); else if (st.playing && st.mode !== 'LIVE') startAudio(st.tick * 1000 / C.TICK_HZ);
-    $('audio-note').textContent = audioLabel() + '.'; banner(); draw(); });
-  $('audio-src').addEventListener('change', e => { st.audioSrc = e.target.value; st.tick = 0; configure(); });
+  $('audio-on').addEventListener('change', e => { st.audioOn = e.target.checked; if (!st.audioOn) stopAudio(); retune(); });
+  $('audio-src').addEventListener('change', e => { st.audioSrc = e.target.value; retune(); });
   $('audio-file').addEventListener('change', e => loadAudioFile(e.target.files[0]));
-  $('cues').addEventListener('change', configure);
+  $('cues').addEventListener('change', retune);
   $('reduced').addEventListener('change', e => { st.reduced = e.target.checked; draw(); });
   mql.addEventListener('change', e => { st.reduced = e.matches; $('reduced').checked = e.matches; draw(); });
-  for (const id of ['speed', 'step']) $(id).addEventListener('change', () => { st.tick = 0; configure(); });
-  $('rec').addEventListener('change', () => { st.tick = 0; autoSpeed(); configure(); });
+  for (const id of ['speed', 'step']) $(id).addEventListener('change', configure);
+  $('rec').addEventListener('change', () => { autoSpeed(); configure(); });
   $('rec-file').addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; const body = await file.text(); let whole = null; try { whole = JSON.parse(body); } catch (err) { /* not one JSON document: read it as lines */ }
     if (whole && whole.format_version === 1 && Array.isArray(whole.tracks) && whole.tracks.length && C.fromFixture(whole, whole.tracks[0].id, 1000)) { st.fixture = whole; st.fixtureName = 'local file ' + file.name; trackList(); }
     else { const out = []; for (const line of body.split('\n')) { if (!line.trim()) continue; try { const s = C.normalize(JSON.parse(line), 'Local recording'); if (s) out.push(s); } catch (err) { /* a line that is not JSON is skipped */ } }
       if (!out.length) { $('node-note').textContent = 'No observations could be read from ' + file.name + '. Expected the fixture JSON, or one herd-spectrum-sample/1 object per line.'; return; }
       st.jsonl = out; st.jsonlName = file.name + ' (' + out.length + ' samples)'; trackList('jsonl'); }
-    st.tick = 0; autoSpeed(); configure(); });
+    autoSpeed(); configure(); });
   $('live-go').addEventListener('click', connectLive);
   $('verify').addEventListener('click', () => { if (st.mode === 'LIVE') { $('verify-note').textContent = 'LIVE is not a replay: its inputs arrive from the world. Record, then verify in REPLAY.'; return; }
     const ticks = Math.floor(st.durationMs * C.TICK_HZ / 1000), a = C.digest(session(), ticks), b = C.digest(session(), ticks);
-    $('verify-note').textContent = (a === b ? 'Identical twice: ' : 'DIFFERENT: ') + ticks + ' frames, timeline digest ' + a + (a === b ? '. The same inputs and mapping give the same digest on any run.' : ' vs ' + b); });
+    $('verify-note').textContent = (a === b ? 'Identical twice: ' : 'DIFFERENT: ') + ticks + ' frames, timeline digest ' + a + (a === b ? '. The same audio, observations, speed and settings give the same digest on any run; a changed height or verification result changes it.' : ' vs ' + b); });
   $('png').addEventListener('click', () => { try { cv.toBlob(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'herd-spectrum-frame-' + st.tick + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }); $('verify-note').textContent = 'Frame ' + st.tick + ' sent to your downloads. If nothing arrived, this viewer blocks downloads: open the file locally.'; } catch (e) { $('verify-note').textContent = 'This viewer blocks saving files. Open the page as a local file to save frames.'; } });
   document.addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); play(); } else if (e.code === 'ArrowRight') $('f-next').click(); else if (e.code === 'ArrowLeft') $('f-prev').click(); });
   window.herdSpectrum = { state: st, seekTick, frame: t => C.frame(session(), t) };

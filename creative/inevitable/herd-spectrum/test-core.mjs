@@ -97,4 +97,26 @@ ok('case 5, fresh install to the final restart sample: reported reset at 104,391
   assert.deepEqual(ses.events.map(e => e.kind), ['first', 'reset']); assert.deepEqual([ses.events[1].from, ses.events[1].to], [381812, 104391]); assert.equal(work(ses.events).length, 0);
   assert.equal(later.nextMs, null); assert.equal(later.node.index, tr.samples.length - 1); assert.match(last.node.sample.recorded, /genesis reset/);
 });
+
+console.log('-- review findings of HERD-SPECTRUM-REVIEW-95c9b68.md that live in the core (the others are in test-page.mjs)');
+ok('finding 3: a disconnect or a reset ends the segment; earlier work cues leave the frame, the transition stays', () => {
+  const ses = session(zero, [obs(t0, 100), obs(t0 + 2000, 110), obs(t0 + 3000, null, { conn: 'disconnected' }), obs(t0 + 6000, 80), obs(t0 + 8000, 90), obs(t0 + 9000, 70)], { staleMs: 90000 });
+  const kinds = s => at(ses, s).blocks.map(b => b.e.kind), cue = s => at(ses, s).blocks.filter(b => b.e.kind === 'aggregate').map(b => [b.e.delta, b.x]);
+  assert.deepEqual(ses.events.map(e => e.kind), ['first', 'aggregate', 'lost', 'first', 'aggregate', 'reset']);
+  assert.deepEqual(cue(2.5), [[10, C.GATE_X - 60]], 'before the disconnect the +10 is on its way left');
+  assert.deepEqual(kinds(3), ['lost', 'first']); assert.deepEqual(kinds(4), ['lost', 'first']); assert.deepEqual(cue(4), [], 'at 3 s and one second later there is no +10 under CONNECTION LOST');
+  assert.deepEqual(cue(8.5), [[10, C.GATE_X - 60]], 'only the advance after reconnecting is drawn'); assert.deepEqual(kinds(9), ['reset', 'first', 'lost', 'first']); assert.deepEqual(cue(10), [], 'neither +10 is drawn beside HEIGHT RESET');
+  assert.notEqual(at(ses, 2.9).hash, at(ses, 3).hash);
+});
+ok('finding 5: every displayed node field changes the frame state and the timeline digest', () => {
+  const one = extra => session(zero, [C.sample({ t: t0, local: 100, source: 'control', ...extra })], { staleMs: Infinity, derive: false }), base = one({ safeHash: 'match', checkpoint: 'match' });
+  const state = ses => C.frame(ses, 0).hash, dig = ses => C.digest(ses, 360);
+  assert.equal(state(base), state(one({ safeHash: 'match', checkpoint: 'match' }))); assert.equal(dig(base), dig(one({ safeHash: 'match', checkpoint: 'match' })));
+  const opposite = one({ safeHash: 'mismatch', checkpoint: 'mismatch' }); assert.notEqual(state(base), state(opposite)); assert.notEqual(dig(base), dig(opposite));
+  const changes = { safeHash: 'pending', checkpoint: 'unknown', safe: 'covered', parent: 'lost', percent: '99.98', remaining: 7, reference: 113, source: 'another source', recorded: 'another record', detail: 'another detail' };
+  for (const k of Object.keys(changes)) { const other = one({ safeHash: 'match', checkpoint: 'match', [k]: changes[k] }); assert.notEqual(state(base), state(other), k + ' changes the frame state'); assert.notEqual(dig(base), dig(other), k + ' changes the digest'); }
+  for (const k of ['conn', 'safe', 'safeHash', 'checkpoint', 'parent', 'percent', 'remaining', 'source']) assert.ok(C.HASHED_FIELDS.includes(k));
+  const a = session(zero, [obs(t0, 100), obs(t0 + 1000, 105)]), b = session(zero, [obs(t0, 101), obs(t0 + 1000, 105)]); assert.notEqual(dig(a), dig(b), 'a different starting height of an aggregate changes the digest');
+  assert.notEqual(dig(base), dig({ ...base, speed: 2 }), 'the stated speed is covered');
+});
 console.log(passed + ' checks passed');
