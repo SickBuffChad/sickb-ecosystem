@@ -88,6 +88,6 @@ Completed: all five findings corrected, with no change to the visual design, the
 
 Evidence: `node test-core.mjs` passes 18 checks and the new `node test-page.mjs` passes 8. There is a regression check for each finding, and each fails on `95c9b68`: on that revision the held reply gives four rows instead of three, and match against mismatch gives the same frame state `70f1d2a1` the review reported. The five situations were repeated in headless Chrome on Linux with a mock endpoint that holds its replies; observed values are in the README table. The five replay cases still pass.
 
-Did not happen: no listening, no person has watched it play, no browser other than headless Chrome, LIVE never pointed at a SickB node or the public RPC, no video export. One behavior to know for the film: in DEMO and REPLAY the blocks already on the lane disappear at the instant of a recorded disconnect or reset.
+Did not happen: no listening, no person has watched it play, no browser other than headless Chrome, LIVE never pointed at a SickB node or the public RPC, no video export. One behavior to know for the film: in every mode the work cues already on the lane (the +1 and aggregate blocks) disappear at the instant of a disconnect or reset. Baselines, ticks and the markers stay.
 
 Blockers: none. Next action: Codex's final review of `3cb39e3`, then Joshua's creative pass.
