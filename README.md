@@ -36,6 +36,7 @@ A developer unfamiliar with SickB can follow the [independent developer review g
 | SickPad | Deployed founder-launch infrastructure; general third-party adoption should not be assumed |
 | SickB Vault | Owner-controlled contracts with mainnet-tested, passkey-authorized supported sends and swaps |
 | SickB Social | Live wallet-linked social and discovery application |
+| Herd Radio and Herd Studio | Browser-based creative exploration of SickB block history; listening, composition and local audio export without a wallet or gas. [User guide](docs/herd-radio-studio.md) · [Engineering boundaries](docs/herd-music-architecture.md) |
 | Android Product Zero | Google Play internal testing, not a claim of general public Play distribution |
 | ChadBot | Community memory, research and read-only blockchain functionality; some operational integrations still require individual validation |
 | Explorer and governance | Chain-explorer entry point and governance work in progress; future treasury stewardship is not described as already deployed |
