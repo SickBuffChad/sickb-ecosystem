@@ -2,7 +2,7 @@
 
 **December 2026 · Public user guide**
 
-[Listen in Herd Radio](https://sickb.io/nodes#herd-radio) · [Open Herd Studio](https://sickb.io/nodes/studio) · [Engineering reference](herd-music-architecture.md)
+[Listen in Herd Radio](https://sickb.io/nodes#herd-radio) · [Open Herd Studio](https://sickb.io/nodes/studio) · [Engineering reference](herd-music-architecture.md) · [Founder journal: History Becomes Music](../founder-journal/2026-12-13-history-becomes-music.md)
 
 Herd Radio began as an experiment alongside Node Lab. Could blockchain history become something we could listen to instead of only watching block numbers move?
 
