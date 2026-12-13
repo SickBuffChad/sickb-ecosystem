@@ -2,7 +2,7 @@
 
 **December 2026 · Public architecture and integration boundaries**
 
-[User guide](herd-radio-studio.md) · [SickB architecture and products](architecture-products.md)
+[User guide](herd-radio-studio.md) · [SickB architecture and products](architecture-products.md) · [Founder journal: History Becomes Music](../founder-journal/2026-12-13-history-becomes-music.md)
 
 Herd Radio and Herd Studio are creative applications built around the public history of SickB Chain, an Arbitrum Orbit AnyTrust L3 on Arbitrum One (chain ID 5016).
 
