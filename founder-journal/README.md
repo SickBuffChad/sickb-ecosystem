@@ -8,6 +8,7 @@ For technical documentation and verifiable records, see the [repository overview
 
 | Date | Entry | Subject |
 | --- | --- | --- |
+| 2026-12-13 | [History Becomes Music](2026-12-13-history-becomes-music.md) | Herd Radio, creative blockchain participation and Arbitrum mentorship |
 | 2026-12-09 | [The Node Came Back](2026-12-09-the-node-came-back.md) | Interrupted Windows update, package fallback and saved-state recovery |
 | 2026-12-07 | [Even When Nobody Is Watching](2026-12-07-even-when-nobody-is-watching.md) | Historical Windows node demonstration and participation; installation invitation withdrawn December 8 |
 | 2026-12-06 | [Beyond Holding: Building a Network Worth Participating In](2026-12-06-beyond-holding.md) | Community nodes, overnight recovery, privacy and a path toward validation |
