@@ -45,6 +45,22 @@ The blockchain data and the composition are distinct. Editing music does not edi
 
 This is a feature-level description, not a site-wide privacy or security audit. Normal web and read-service requests may be logged under existing service practices. Optional Social interactions are subject to the application's separate authentication and data handling.
 
+## The common thread across composers
+
+The evolution of Herd Radio is an evolution in interpretation, not a migration away from blockchain data.
+
+| Interpretation | Relationship to the historical source |
+| --- | --- |
+| Classic (released) | Block fingerprints provide reproducible variation within a musical composition. Public transaction counts also inform the interpretation when available. |
+| Chain Score 1 (released) | Retains the source range and fingerprint-based musical foundation while also interpreting public transaction activity, timing and relationships between blocks to develop a composition across the range. |
+| Further composers and styles (development) | Explore richer musical forms, instrument expression and creative control while retaining a meaningful relationship to the source history. Individual capabilities are subject to release validation. |
+
+A block fingerprint is not itself a musical score, nor does it directly explain what happened in a block. The software supplies the musical interpretation. The later composer can use additional historical context; that does not make its arrangement the uniquely correct sound of the blockchain.
+
+The architectural goal is to retain three distinguishable contributions: the historical source, the machine's versioned interpretation and the human's creative decisions. Users may override musical choices without changing the source blocks. The same range can therefore support distinct renditions. Preserving the composer and settings is necessary for reproducing an earlier rendition as musical capabilities evolve.
+
+These are conceptual boundaries, not a disclosure of proprietary mapping, weighting or synthesis rules.
+
 ## Reproducibility and identity
 
 The design distinguishes the historical source, the versioned musical interpretation and the listener's creative settings.
@@ -70,6 +86,14 @@ The production implementation and private development records preserve exact rev
 The broader idea of translating data into sound is not new. SickB is exploring the combination of public Orbit chain history, reproducible musical interpretation, human creative control, browser-based production and community sharing in a single experience.
 
 The project does not claim to be the first blockchain music system, the first Orbit chain to explore this idea, or the owner of the general concept. No patent, registered intellectual property or exclusive rights are asserted by this document.
+
+## Why this matters to the Orbit ecosystem
+
+SickB is exploring what can be built when an application treats an Orbit chain as more than a financial transaction venue. The same chain that supports asset movement, smart contracts and community infrastructure also provides the public historical material for a creative application.
+
+Herd Studio is an example of lowering the entry barrier: a person can explore, listen, make something and share a rendition before choosing whether to participate in other parts of the ecosystem. It demonstrates a read-oriented use of blockchain history rather than requiring transactions for every interaction. This is creative participation, not a claim of additional transaction volume, consensus participation or measured user adoption.
+
+The broader SickB objective is to reduce friction between people and blockchain technology through practical experimentation. Arbitrum Orbit supplies the foundation on which these experiments can be built. The project welcomes technical feedback and mentorship from the Arbitrum ecosystem as it develops these capabilities, tests its assumptions and learns from other builders.
 
 Additional composers, expressive instruments, deeper editing and optional onchain composition commitments remain development directions rather than released capabilities.
 
