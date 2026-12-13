@@ -12,6 +12,16 @@ Herd Studio takes that idea further. Discover a piece of SickB history, experime
 
 The blockchain supplies the historical source material. Software interprets it as music. The person listening provides creative direction. Change the music without changing the history it came from.
 
+## Why make music from blockchain history?
+
+The original objective was to make the experience of running a community node more engaging. Music began as something to listen to while watching the chain reconstruct. Once the music itself could be generated from the chain's history, it became a way to explore that history.
+
+Classic uses block fingerprints as a reproducible source of musical variation. Chain Score 1 retains that connection and also interprets public activity across a range of blocks, developing musical ideas as the history unfolds. These are different interpretations of the same source, not recordings of sound stored in the blockchain.
+
+As composers develop, the musical vocabulary can improve without rewriting the source history. Human choices can change the result while the selected historical range remains the starting point. A saved rendition keeps its composer identity and settings so it does not have to change whenever a new composer is introduced.
+
+The purpose is not to make every listener a blockchain engineer. It is to give someone a reason to explore a real blockchain before they need a wallet, tokens or knowledge of transaction fees. Creating a piece of music can be their first interaction with the network's history.
+
 ## Start listening
 
 1. Open Herd Radio in a modern browser and press Play.
