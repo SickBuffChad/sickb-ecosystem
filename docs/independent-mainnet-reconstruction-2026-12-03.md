@@ -112,6 +112,8 @@ Nitro's logged batch count is a count, not the zero-based batch sequence number.
 
 The tracker accepted the 16 recovered batches as a group in the observed log output. This is consistent with the December 2 message-count ledger and accumulator checks. It is not 16 separately logged acceptance timestamps. Subsequent execution advanced past the complete recovered range.
 
+**December 16 follow-up.** The [public Arbitrum One receipt check](../evidence/batch-publication-2026-12-16.md#mainnet-recovery) matches both tracker boundaries above. It also identifies the signing keys for each recovery batch. This replay tested access to historical data. Losing signing quorum and switching to full-data publication would be a [separate test](../evidence/batch-publication-2026-12-16.md#what-would-demonstrate-fallback).
+
 ## Exact historical checkpoint match
 
 The December 2 reconciliation records the expected SickB block 306978 hash from the original H#2 archive. The supplied laptop response to `eth_getBlockByNumber` returns block `0x4af22` (306978) with exactly that hash:

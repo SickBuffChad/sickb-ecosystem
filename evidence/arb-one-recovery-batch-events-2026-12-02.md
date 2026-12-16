@@ -6,7 +6,7 @@ This document indexes exactly 16 `SequencerBatchDelivered`-topic log entries sup
 
 **Evidence class:** founder-executed local RPC query with exact public transaction and parent-chain block references. It is reproducible against Arbitrum One RPC nodes; the assistant did not independently execute the query against H#2. The founder subsequently supplied the result of an individual receipt query for every indexed batch. The full raw `eth_getLogs` JSON response has not yet been archived in this repository.
 
-This evidence strengthens the [November 9 recovery engineering report](../docs/batch-posting-recovery-2026-11-09.md). It is not yet proof of the full 195,860-message recovery, continuous L3 derivation, historical block preservation or finalization.
+This ledger preserves the December 2 event query. The [calldata reconciliation](arb-one-recovery-archive-reconciliation-2026-12-02.md) corrected the initial estimate of 195,860 to **195,861 declared messages**. The [December 16 public RPC review](batch-publication-2026-12-16.md) checks this ledger against a separate source and adds batches #1510 and #1527. See the [incident report](../docs/batch-posting-recovery-2026-11-09.md) for the recovery procedure.
 
 ## Query provenance
 
@@ -69,13 +69,13 @@ The filter selects the 16 observed hexadecimal batch sequence numbers `0x05e7` t
 
 **Checked from the supplied log output:** exactly 16 entries, 16 unique transaction hashes, every integer batch number from **1511 to 1526** present once, and increasing parent-chain block numbers.
 
-The subsequent **16 receipt checks** confirm transaction status and gas charges for each of these event references, as detailed below. Sender/recipient, timestamps, complete event data, historical block hashes and published message boundaries are still separate validation tasks.
+The receipt checks below establish the status and cost of each posting. The [publication CSV](data/arb-one-publications-2026-12-16.csv) adds the block hashes, timestamps, message boundaries and signing masks.
 
 ## Receipt status and gas-cost confirmation
 
 **December 2 follow-up: the founder executed `eth_getTransactionReceipt` for each of the 16 hashes above against the same H#2 Arbitrum One RPC.** The supplied command output contains one row per batch. All returned status `0x1` and each receipt contained exactly one matching `SequencerBatchDelivered` event emitted by the configured SequencerInbox.
 
-| Batch | Receipt status | Gas used (hex) | Effective gas price (wei) | Matching batch logs | Fee (wei) |
+| Batch | Receipt status | Gas used (decimal) | Effective gas price (wei) | Matching batch logs | Fee (wei) |
 | ---: | --- | ---: | ---: | ---: | ---: |
 | 1511 | `0x1` | 107575 | 70006000 | 1 | 7530895450000 |
 | 1512 | `0x1` | 107599 | 70004000 | 1 | 7532360396000 |
@@ -100,9 +100,9 @@ The gas-price values were converted from the returned hexadecimal `effectiveGasP
 - **Total transaction gas used:** 1,721,560.
 - **Total fees paid by these 16 Arbitrum One transactions:** **0.000120615507668 ETH**, or **120,615,507,668,000 wei**.
 - **Average per recovery posting:** **0.00000753846922925 ETH**.
-- The source output confirms matching event count but does **not** include the complete raw receipt object or its other logs. Block hashes, UTC block timestamps and exact batch message boundaries remain separate checks.
+- The initial command returned matching event counts. The [raw archive review](arb-one-recovery-archive-reconciliation-2026-12-02.md) later compared complete receipts, blocks and timestamps.
 
-These are the transaction fees reported by Arbitrum One for the **16 identified posting transactions**, not a historical USD accounting figure, a full validator/AnyTrust cost statement, or the cost of SickB's self-operated Nitro, Reth, Lighthouse and hosting infrastructure. The successful receipts establish successful transactions and matching batch events, but do not independently prove the operator-reported total of **195,860 historical messages** or finalized L3 history.
+The total covers the 16 posting transactions only. It excludes the owner transaction, infrastructure and other operating costs. The receipts establish successful publication. Decoding the calldata gives the declared message counts. L3 replay and finalization require separate evidence.
 
 ## Recovery accumulator continuity
 
@@ -128,7 +128,7 @@ batch[i].afterAcc == batch[i + 1].beforeAcc
 
 All **15 comparisons matched**; the output contains no mismatches. This is stronger than sequence-number continuity alone: the **16 recovery batch events form one uninterrupted accumulator chain** according to the founder's read-only query output. No write operations were required.
 
-**Limitations:** this comparison covers only internal recovered-batch links. A separate boundary check below now confirms the first `beforeAcc` against the stored `inboxAccs(1510)`. The combined checks do not decode message ranges, reconstruct the reported 195,860 messages, prove historical L3 block-hash preservation, or confirm derivation/finalization on chain 5016. Public independent repeat execution is welcome.
+These 15 links cover the interior of the recovered sequence. The next two checks compare the endpoints with the stored inbox accumulators. Neither check replays L3 execution.
 
 ## Boundary verification: #1510 to #1511
 
@@ -153,7 +153,7 @@ That is an **exact 32-byte match** with the indexed `beforeAcc` of recovered bat
 inboxAccs(1510) == batch1511.beforeAcc
 ```
 
-Together with the **15 of 15** adjacent recovered-batch accumulator comparisons, the supplied read-only results establish **16 matching accumulator links across the #1510 to #1526 boundary and recovered sequence**. The historic #1510 transaction, its inclusion date and receipt are still to be independently indexed. This check does not decode message counts or verify downstream L3 finalization.
+The first endpoint and 15 interior comparisons give **16 matching links**. The [December 16 check](batch-publication-2026-12-16.md#mainnet-recovery) also matched the [#1510 receipt](https://arbiscan.io/tx/0x305044fea03ba5690468ccafdfed9ddd9d8aed0902da64b09510cd54f3586f9e) to the next delivery. Its `afterAcc` equals the `beforeAcc` of [#1511](https://arbiscan.io/tx/0x87c146c0a0a02c781072b4050fca8c47299ed442a0e5069d143976165eb46261).
 
 ## Ending accumulator stored-state verification
 
@@ -194,16 +194,12 @@ The founder also independently queried historical block **522,546,034** through 
 - Calldata: outer selector `0xbca8c7b5` targeting SequencerInbox at `0x7d3a5b12568dd638e339fadf38374bb67916ee41`; inner selector `0xb31761f8` with four encoded values `[648000,300,7776000,3600]`.
 - The first SequencerInbox log in that receipt contains those four new values as 32-byte words.
 
-The success receipt and data match the recorded temporary recovery configuration. **The transaction did not independently demonstrate that the old values were `[28800,300,345600,3600]`**, that the values were later restored, or that any monitoring was deployed. Historical state and subsequent receipts remain separate checks.
+The receipt records the new values. The [historical state reads](batch-publication-2026-12-16.md#timing-settings) separately establish the values before and after the change. The expanded bounds were still present at the December 16 cutoff.
 
 ## Next verification pass
 
-1. **Completed:** the founder queried all 16 individual receipts. Each has `status=0x1` and one matching SequencerInbox batch event. **Remaining:** preserve complete raw receipts, transaction calldata and senders, canonical block hashes, block timestamps and decoded batch event metadata.
-2. Query the corresponding blocks to attach **UTC timestamps** and confirm their canonical block hashes.
-3. **Completed:** the two stored accumulator endpoints and all 15 internal recovered-batch links match their corresponding event values (17 of 17 equality checks). **Still required:** decode the recovered batches' complete message ranges, accounting for delayed messages and the deployed SequencerInbox ABI. Accumulator continuity alone does not prove full message coverage.
-4. Independently check batch **#1510** before the interruption and derivation/finalization results after batch **#1526** on the SickB L3.
-5. Retrieve and publish safe original and restored contract-state reads, plus sanitized historical block-hash test results, if available.
+The [public RPC review](batch-publication-2026-12-16.md) checked the pre-gap delivery, the owner transaction, all 16 recovery transactions and the first subsequent delivery. The batch ledger and original fee table agree. The review also verified the signatures on the 16 recovery certificates.
 
-Related: [engineering evidence index](INDEX.md), [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md), [remaining verification gaps](verification-gaps.md).
+The [December 3 reconstruction](../docs/independent-mainnet-reconstruction-2026-12-03.md) provides a checkpoint beyond these event checks. See the [evidence backlog](verification-gaps.md) for unresolved operational and settlement questions.
 
-**Status: the [supplied raw-archive reconciliation](arb-one-recovery-archive-reconciliation-2026-12-02.md) now checks all 16 complete transactions/receipts/blocks, their UTC timestamps and 15 continuous declared message-count boundaries. The calldata delta is 195,861, correcting the earlier 195,860 historical report by one. Remaining tasks include external second-source confirmation, the original #1510 receipt and complete L3 derivation/finalization.**
+Related material includes the [engineering evidence index](INDEX.md) and [incident activity and cost snapshot](parent-chain-batch-posting-incident-2026.md).

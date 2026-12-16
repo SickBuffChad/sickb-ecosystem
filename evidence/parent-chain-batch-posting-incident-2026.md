@@ -1,18 +1,16 @@
 # Parent-chain batch-posting interruption and recovery
 
-**Incident recorded by the founder; evidence inventory updated December 2, 2026.**
+**December 2 activity snapshot · Updated December 16, 2026**
 
-This record focuses on the founder-identified Arbitrum One posting address, the December 2 explorer activity/cost snapshot and the public receipt-verification path. The detailed [November 9 recovery engineering report](../docs/batch-posting-recovery-2026-11-09.md) now documents the operator-reported rehearsal, timing-bound change and production catch-up.
+The [recovery report](../docs/batch-posting-recovery-2026-11-09.md) explains the rehearsal and repair. The [December 16 publication reference](batch-publication-2026-12-16.md) documents the exact boundaries, certificate signers, historical timing settings and reproducible checks. This page preserves the explorer screenshot and its cost context.
 
 ## What happened
 
-During 2026, SickB's batch poster **stopped submitting batches to its Arbitrum One parent chain for approximately 55 days**. The interruption was **not detected at the time**. Joshua Spoehr subsequently identified the problem, repaired the posting process, submitted the accumulated backlog and restored posting.
+SickB continued producing blocks while parent-chain publication stalled. [Batch #1510](https://arbiscan.io/tx/0x305044fea03ba5690468ccafdfed9ddd9d8aed0902da64b09510cd54f3586f9e) landed on Arbitrum One on September 14 at 18:41:59 UTC. [Batch #1511](https://arbiscan.io/tx/0x87c146c0a0a02c781072b4050fca8c47299ed442a0e5069d143976165eb46261) followed on November 9 at 02:50:38 UTC. The gap between successful deliveries was **55 days, 8 hours, 8 minutes and 39 seconds**.
 
-An archived founder announcement dated **November 8, 2026** reports that the entire 55-day backlog had been recovered (community record #62714). That is a contemporaneous founder report, not an independently indexed batch-by-batch proof package.
+The [December 7 founder journal](../founder-journal/2026-12-07-even-when-nobody-is-watching.md) credits BuffaBull with flagging the issue. The operator widened the inbox timing bounds so the aged backlog could be posted. The first interruption remains unexplained. All 16 catch-up deliveries carried AnyTrust certificates.
 
-The incident concerns **parent-chain batch publication**. It must not be described simply as 55 days of SickB L3 block-production downtime, nor as an incident with no security or settlement implications. L3 execution, data availability, parent-chain publication and parent-chain finality are distinct states. A complete technical incident report should establish each independently.
-
-The [operator recovery report](../docs/batch-posting-recovery-2026-11-09.md) identifies last published batch **#1510**, first resumed batch **#1511**, a temporary SequencerInbox timing-bound change, and production recovery through **#1526**. Its underlying transaction hashes, original/restored state reads, complete batch continuity, initial root cause and any production monitoring deployment still require public reproduction. Those details cannot be inferred from the Arbiscan activity graph.
+Community record #62714 is dated November 8. The owner transaction and recovery receipts establish November 9 UTC as the onchain date. The exact time and time zone of the archived announcement remain unverified.
 
 ## Public Arbitrum One references
 
@@ -20,6 +18,7 @@ The [operator recovery report](../docs/batch-posting-recovery-2026-11-09.md) ide
 | --- | --- | --- |
 | SickB batch-poster address (founder identified) | Arbitrum One, 42161 | [0x43918b1428BF251BDE138C0FB1Fc470982d1d50d](https://arbiscan.io/address/0x43918b1428BF251BDE138C0FB1Fc470982d1d50d) |
 | SickB parent-chain SequencerInbox (project record) | Arbitrum One, 42161 | [0x7d3a5b12568dd638e339fadf38374bb67916ee41](https://arbiscan.io/address/0x7d3a5b12568dd638e339fadf38374bb67916ee41) |
+| Public receipt follow-up | Arbitrum One, 42161 | [December 16 publication ledger](data/arb-one-publications-2026-12-16.csv) |
 | Source of founder incident report | Original community archive | November 8, 2026, message #62714 |
 
 The founder supplied an **Arbiscan Analytics screenshot dated December 2, 2026** showing this poster address. The following is a **point-in-time screenshot transcription**, not a fresh independent explorer query.
@@ -34,7 +33,7 @@ The founder supplied an **Arbiscan Analytics screenshot dated December 2, 2026**
 | Longest activity streak | 55 days |
 | Address activity start displayed | June 2, 2026 |
 
-The **55-day longest activity streak shown by Analytics is a consecutive posting-activity statistic**, not the 55-day period when posting was interrupted. Do not cite the streak as proof of the outage duration or of backlog recovery. These require timestamps, transactions, call data and events across the interruption window.
+The **55-day longest activity streak** counts consecutive active days. The [publication gap](batch-publication-2026-12-16.md#mainnet-recovery) comes from two consecutive inbox deliveries. Their similar durations are coincidental.
 
 The screenshot's **$26.41 is a displayed ETH-to-USD valuation at the screenshot's exchange rate**, not a ledger of historical dollar expenditure, a count of all chain settlement costs, or the cost of operating SickB Chain.
 
@@ -62,12 +61,6 @@ A useful machine-readable result would contain `parent_chain_id`, `poster_addres
 
 ## Evidence still needed
 
-- Exact first and last parent-chain transactions bounding the absence of posts.
-- Exact UTC dates and duration, computed from canonical Arbitrum One block timestamps.
-- Dated recovery transactions with complete batch sequence coverage and L3 derivation confirmation.
-- A sanitized account of the actual failed component, repair and recurrence monitoring.
-- A separate, dated cost ledger for rented infrastructure and chain-specific gas charges if the project publishes an overall operating-cost comparison.
-
-Until those are independently indexed, the 55-day incident and full-backlog recovery remain founder-reported, supported by the operator's [detailed recovery report](../docs/batch-posting-recovery-2026-11-09.md), the dated project record and an address-level explorer snapshot. This is an evidence collection task, not a request to modify the batch poster or any live chain configuration.
+The [December 16 checks](batch-publication-2026-12-16.md#reproduce-the-checks) cover the pre-gap and post-gap receipts, clock times, count boundaries and inbox settings. To establish why posting first stopped, obtain dated, sanitized runtime evidence. To assess recovery assurance, compare the full historical state and document alert delivery. Any overall operating-cost comparison also needs dated hosting, infrastructure and chain fee records.
 
 Related material: [SickB architecture](../docs/architecture-products.md), [developer review guide](../docs/independent-review.md), [engineering evidence index](INDEX.md), and [outstanding evidence backlog](verification-gaps.md).

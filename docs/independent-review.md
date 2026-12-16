@@ -40,7 +40,7 @@ This list orders existing documentation gaps; it does not add product features o
 | P1 | Bridge deposit/withdrawal pairs | One exact-ID pair per direction, with block numbers, receipt statuses and log checks | Twelve selected pairs are already documented, but full-history coverage is not established |
 | P1 | Contract inventory and roles | Chain-qualified contract list with verified ABI/source availability, code hash, and publicly readable permissions | Public addresses exist; current role review and independent audit have not been completed here |
 | P1 | Backing and wrapped supply | Common UTC cutoff, both chain block hashes, all three asset balances and in-flight accounting | [Procedure exists](../evidence/reconciliation-method.md); numerical reconciliations are still outstanding |
-| P2 | Orbit parent-chain posting | Reproduce pre-gap and post-recovery SequencerInbox receipts using the [incident evidence guide](../evidence/parent-chain-batch-posting-incident-2026.md) | The [December 2 reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) checked 16 supplied receipt triplets and continuous count boundaries; independently reproduce the receipts and remaining boundaries |
+| P2 | Orbit parent-chain posting | Reproduce the [December 16 receipt and contract checks](../evidence/batch-publication-2026-12-16.md#reproduce-the-checks) on your own node. Compare the [original archive](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) and [incident record](../evidence/parent-chain-batch-posting-incident-2026.md). | Verify the delivery boundaries and reported settings. Separate the evidence for publication, payload retrieval, execution and settlement. |
 | P2 | Vault authorization and recovery | Public deployment receipts and role matrix, separating owner, device, relayer, guardian and bot paths | Contracts and founder test activity are documented; full independent permission review is pending |
 | P2 | Consumer QA / ChadBot | Dated, redacted Android testing and current service capability proof | Current products are described; not every integration has external verification |
 | P3 | 2025 migration, burns and refunds | Complete chain-specific transaction ledger, with original-record provenance | [Archive-source register](../evidence/historical-provenance.md) exists; several totals require independent reconciliation |
@@ -62,12 +62,14 @@ Suggested first seven sessions (order can change as evidence becomes available):
 | 3 | Contract existence | Two or three contract code hashes and chain IDs are recorded with commands |
 | 4 | Bridge receipts | Independently reread one deposit and one withdrawal pair from the published sample |
 | 5 | Vault trust boundaries | Publish a concise owner/device/operator/guardian/bot role matrix, backed by deployed interfaces |
-| 6 | Parent-chain settlement | Independently verify the identified poster and SequencerInbox with at least one dated parent-chain receipt, then work toward gap-boundary evidence |
+| 6 | Parent-chain publication | Reproduce the gap from the [two boundary transactions](../evidence/batch-publication-2026-12-16.md#mainnet-recovery) and identify the distinct evidence needed for settlement. |
 | 7 | Evidence quality review | Check links, dates, changed statuses and unresolved claims; update the evidence backlog without hiding gaps |
 
 Do not mark an item verified until its source and execution result are captured. Do not use market capitalization as a proxy for capital invested, bridge collateral or protocol revenue.
 
 ## Contributing
+
+The [engineering update reference](engineering-workflow.md#updating-an-engineering-record) includes a short format for reporting a correction and linking the other affected documents.
 
 Documentation fixes, minimal reproduction cases, questions about ABI/source verification and bounded independent checks are appropriate public contributions. Use GitHub pull requests or issues where available. Keep secrets, private server topology, private application source and other people's identifying information out of evidence submissions.
 

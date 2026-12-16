@@ -1,6 +1,6 @@
 # Architecture and deployed products
 
-**Originally documented November 2026; community node status updated December 7, 2026.** SickB Chain is a live EVM-compatible Arbitrum Orbit AnyTrust Layer 3, chain ID 5016, parented to Arbitrum One. The system includes the chain, an ecosystem-specific Ethereum asset bridge and applications running on top of the L3.
+**First documented in November 2026. Batch publication evidence updated December 16, 2026.** SickB Chain is a live EVM-compatible Arbitrum Orbit AnyTrust Layer 3, chain ID 5016, parented to Arbitrum One. The system includes the chain, an ecosystem-specific Ethereum asset bridge and applications running on top of the L3.
 
 The project uses Ethereum and Arbitrum infrastructure rather than replacing those security and settlement systems.
 
@@ -34,7 +34,7 @@ The founder runs and maintains the relevant node and application infrastructure,
 | Ethereum mainnet | Reth execution client and Lighthouse consensus client | The Ethereum network itself is not operated by SickB |
 | Arbitrum One | Self-operated Nitro node | Arbitrum One is the parent chain, not SickB's own L2 |
 | SickB L3 | Sequencer, block execution and operational monitoring | Single-operator sequencing remains a centralization consideration |
-| Data availability | AnyTrust data-availability services and committee arrangement | Committee and fallback assumptions require explicit trust analysis |
+| Data availability | [Two-of-three AnyTrust certificates](../evidence/batch-publication-2026-12-16.md#committee-signatures) on mainnet through batch #2370 | The signing threshold, continued access to batch data and automatic fallback each need their own evidence. |
 | Cross-chain operations | Lockbox, verifier/attester, relayer and audit or reconciliation functions | Settlement spans separate transactions and is not cross-chain atomic |
 | Applications | Social, DEX, Vault, SickPad, explorer and supporting services | Production application source and operational credentials are not public here |
 
@@ -65,7 +65,9 @@ Vaults are individual smart contracts owned through the user's wallet. A registe
 
 ## Practical experience and known limits
 
-In 2026, Joshua Spoehr investigated and recovered from an extended parent-chain batch-posting backlog, with AI assistance to the engineering and analysis workflow. That experience is relevant to operational reliability, but the [December 2 reconciliation](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) documents 16 supplied recovery receipts and 195,861 messages; independent second-source checks remain open. The [December 7 community release](node-runner-community-release-2026-12-07.md) demonstrates fresh Windows reconstruction beyond the historical recovery checkpoint using public read endpoints.
+During the [September to November 2026 publication gap](batch-posting-recovery-2026-11-09.md), the sequencer kept producing blocks. Joshua Spoehr recovered the backlog after widening the inbox timing bounds. The [December 16 reference](../evidence/batch-publication-2026-12-16.md) compares the public receipts to the [December 2 archive](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md). The 16 recovery batches carried signed certificates covering 195,861 declared messages.
+
+The [December 7 community release](node-runner-community-release-2026-12-07.md) demonstrated fresh Windows reconstruction past the historical checkpoint using public read endpoints. [Full-data fallback](../evidence/batch-publication-2026-12-16.md#what-would-demonstrate-fallback) is a separate capability. It still requires an operational batch poster.
 
 The [MetaMask Mobile investigation](metamask-mobile-relay-recovery.md) documented a physical-device wallet-confirmation issue and a reversible Android workaround. Successful bidirectional bridge tests after the workaround required no SickB production code changes. A proposed wallet-side recovery repair remains experimental.
 
