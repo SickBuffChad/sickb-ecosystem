@@ -4,6 +4,8 @@
 
 The founder copied a read-only recovery evidence archive from the self-operated H#2 Arbitrum One Nitro RPC node. This report is a deterministic review of those supplied files. It does not claim that a second node was queried by the reviewer, that every historical L3 block was rederived, or that the 55-day outage root cause is fully understood.
 
+**December 16 follow-up.** A separate [public RPC review](batch-publication-2026-12-16.md) matched the owner transaction and all 16 postings to this archive's published results. It added the #1510 receipt, #1527 continuation, committee signatures and historical timing reads. The sections below describe the original December 2 data.
+
 ## Exact source and scope
 
 - Source filename: `sickb-recovery-evidence.tar.gz`
@@ -57,7 +59,7 @@ Decoding the full transaction calldata establishes the following:
 
 The full [CSV ledger](data/arb-one-recovery-message-counts-2026-12-02.csv) gives each batch's hash, Arbitrum One block, inclusion timestamp, previous count, new count, and delta. The `prevMessageCount` of each next batch equals the prior `newMessageCount` throughout.
 
-**Correction to the original operator narrative:** the November 9 incident report records **195,860** messages and a final historical message index of **306,977**. The transaction calldata instead declares a continuous count range **[111118, 306979)**, or **195,861** messages by subtraction, with last possible zero-based message index **306,978**. This is an **off-by-one discrepancy**, explicitly preserved and corrected here. It is not evidence of a missing or rejected recovery transaction.
+**Count correction.** The November 9 account originally gave 195,860 messages ending at index 306,977. The successful calls declare indices 111,118 through 306,978 inclusive, for **195,861** messages. The one-message difference came from the earlier count. All 16 calls succeeded.
 
 The count values are decoded from the **successfully included batch-posting calls**. Together with the accumulator links, they strongly support continuous recovery publication. Fully proving execution derivation for each L3 message, the historical block hashes, and finality remains a separate task.
 
@@ -89,13 +91,8 @@ The archive also contains a read-only SickB L3 block response for **block 306,97
 
 ## Remaining evidence requirements
 
-- Index the last pre-gap batch #1510 transaction/receipt and the exact interruption boundary.
-- Retrieve original, temporary and restored SequencerInbox timing settings at documented historical block heights.
-- Independently cross-check these 17 transaction receipts via Arbiscan or another Arbitrum One RPC.
-- Independently reproduce L3 derivation and the full reported 306,227-block historical hash comparison; this archive includes only one L3 block.
-- Document watchdog deployment and recurrence-monitoring tests, if completed.
-- Reconcile the November 8 founder announcement with the exact November 9 recovery receipt timeline, preserving the original historical messages.
+The [publication ledger](data/arb-one-publications-2026-12-16.csv) includes batch #1510 and the full recovery range. The [contract readings](data/arb-one-timing-2026-12-16.csv) show the original bounds and the expanded values through the December 16 sample. A return to the previous settings has not been established.
 
-This is a **public-safe evidence reconciliation**, not a completed third-party security audit.
+The [December 3 reconstruction](../docs/independent-mainnet-reconstruction-2026-12-03.md) reproduced the block 306,978 hash on a separate founder-operated machine. The full historical comparison, original stoppage, settlement and alerting remain separate [verification tasks](verification-gaps.md). The time zone of the November 8 announcement is still unconfirmed.
 
-Related: [November 9 incident report](../docs/batch-posting-recovery-2026-11-09.md), [evidence index](INDEX.md), [verification gaps](verification-gaps.md).
+Related material includes the [November 9 incident report](../docs/batch-posting-recovery-2026-11-09.md), [December 16 reference](batch-publication-2026-12-16.md) and [evidence index](INDEX.md).

@@ -47,10 +47,12 @@ That experience informed the later SickB Vault design. **A registered device can
 | August 2025 | Early chain development and devnet blocks |
 | September to November 2025 | Arbitrum Sepolia development, cross-chain experiments and AnyTrust testing |
 | February 2026 | Baht Bus bidirectional flows demonstrated in the development environment |
+| June 1, 2026 | [Testnet on Arbitrum Sepolia](../evidence/batch-publication-2026-12-16.md#testnet-used-both-formats) posted a full batch, registered a two-of-two keyset and then posted a signed certificate. |
 | June 3, 2026 | SickB Chain mainnet launch, chain ID 5016 |
 | June to July 2026 | Mainnet bridge, trading, launch infrastructure and liquidity migration |
-| August to November 2026 | Parent-chain batch-posting incident, rehearsal and posting recovery |
+| September 14 to November 9, 2026 | [Parent-chain publication gap](batch-posting-recovery-2026-11-09.md) between batches #1510 and #1511. Sequencing continued. The operator recovered the backlog in 16 batch submissions. |
 | November 2026 | Passkey Vault workflows, Social and Android internal testing, ChadBot V3 development |
+| December 16, 2026 | [Public RPC review](../evidence/batch-publication-2026-12-16.md) confirmed the delivery gap, the recovery certificates and the expanded timing bounds. |
 
 Dates above are assembled from project history and founder records. Transaction-specific proof is published separately wherever it is available.
 

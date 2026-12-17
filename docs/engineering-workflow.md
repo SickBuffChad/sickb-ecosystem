@@ -20,6 +20,29 @@ The [MetaMask Mobile case study](metamask-mobile-relay-recovery.md) is an exampl
 
 The [Baht Bus transaction evidence](../evidence/bridge-matched-transfers-2026-11-25.md) uses unique transfer IDs and both chain receipts, rather than matching transfers by visual similarity or relying on UI times. It explicitly distinguishes blockchain inclusion from user signing and Ethereum finality.
 
+## Updating an engineering record
+
+When a later check changes an earlier claim, keep the original observation dated. Put the new evidence in one place and link to it from the affected pages. This lets a reader see what changed without mistaking a later result for something known at the time.
+
+A short update can use the following format.
+
+| Field | What to record |
+| --- | --- |
+| Date and scope | UTC observation time, network and chain ID, block number and hash, or the software version and environment for an offchain test |
+| Earlier finding | Link to the original report and identify the claim or open question |
+| New result | What was checked, how the evidence was obtained and the exact result, with units and any corrected figure |
+| Reproduction | Public receipts, downloadable data, relevant source revision and the read-only steps to repeat the check |
+| Limits | What remains unknown and what would settle it |
+| Related pages | Link the affected reports and update the [evidence index](../evidence/INDEX.md) and [open questions](../evidence/verification-gaps.md) |
+
+### Example update
+
+**December 16, 2026 · Arbitrum One (42161).** The [December 2 archive review](../evidence/arb-one-recovery-archive-reconciliation-2026-12-02.md) left the receipt for batch #1510 open. The [public RPC follow-up](../evidence/batch-publication-2026-12-16.md#mainnet-recovery) confirmed the receipt and measured 55 days, 8 hours, 8 minutes and 39 seconds to #1511. The receipts establish when publication stopped advancing. The initial cause remains open.
+
+For a later snapshot, cite a new cutoff and keep earlier data files available. Check the [incident narrative](batch-posting-recovery-2026-11-09.md), [architecture](architecture-products.md), [history](history.md) and [review guide](independent-review.md) for claims the evidence changes. A link to the dated result is usually enough. Preserve the author's account in dated journal entries.
+
+For articles also published on SickB, compare the public page with its source revision, including tables, internal links and downloads. Preserve any separately published editorial changes. Keep credentials, private infrastructure details and unpublished application code out of the evidence.
+
 ## Engineering responsibilities
 
 - Design and implementation: founder-directed architecture and changes, assisted by AI tools where useful.
