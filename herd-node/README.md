@@ -22,6 +22,8 @@ Review the files first. Stop if a checksum fails. The manifest checks file integ
 
 If you only have Python and a copy of this folder, run `python3 -I -B check_record.py`. This checks recorded block links and seven cumulative digests from the lab. It uses no network, starts no node and replays no transactions. It returns `offline-record-check`, which is deliberately separate from a live runner’s historical receipt.
 
+To **rebuild the block hashes yourself**, run `python3 -I -B headers/check_headers.py`. It hashes all 760 original headers offline and reconstructs the CSV, including the state roots it reads from each header. Transaction execution requires a node. [See the method, trust limits and prior references](headers/README.md).
+
 ## Linux
 
 ### Try one historical block

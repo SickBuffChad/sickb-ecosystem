@@ -10,6 +10,12 @@ A proxy denial at `auth.docker.io` happens before the official Nitro build downl
 
 That check reads the supplied records for 760 blocks. It works without Docker, Nitro, a public RPC, an administrator account or a package installation. A current checkout or the two files above suffices. If a real node check is denied, return the failure first. An offline result has a different type and cannot be used as a fresh node receipt.
 
+## Copy this request to check the original headers offline
+
+> Inspect the supplied herd-node files and [header notes](headers/README.md). With networking off, verify SHA256SUMS and run `python3 -I -B headers/check_headers.py` from herd-node. Report how many header hashes you recomputed, whether all links and the entire rebuilt CSV matched, the block 759 hash and which fields you read directly. Explain what an independent operator still has to verify. No software installation, node startup, wallet, RPC access or external reporting.
+
+This second offline option lets a reviewer compute every block hash even when they cannot run Nitro. The script reads the recorded state roots from the headers. Only execution can independently reconstruct the state. If you have a separately obtained block 759 hash, the optional `--trusted-hash` flag compares it with the result.
+
 ## Copy this request for a real node run
 
 > Run one bounded SickB history check on my existing x86-64 Linux machine as a normal user. Use only the herd-node folder from SickBuffChad/sickb-ecosystem, branch herd-node-v1. Read README.md and this file. Review the code, verify SHA256SUMS, and run the local preflight and offline tests. If compatible, run the historical sync to block 759 with a 20-minute budget. Wait for a clean exit. Report the exact Git revision, observed chain ID, block number, hash and state root, and whether verification succeeded. If anything fails, give the actual error and stop. Do not provision resources, use credentials or wallets, open public ports, enable startup services, post reports or leave a process running.
