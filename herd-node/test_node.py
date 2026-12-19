@@ -227,6 +227,121 @@ class Checks(unittest.TestCase):
             self.assertEqual(receipt.compare(good, dict(good, height=758)), 3)
             self.assertEqual(receipt.compare(good, dict(good, root="0x" + "a" * 64)), 2)
 
+    def test_offline_history(self):
+        c = script("check_record")
+        result = c.verify_file(c.SOURCE)
+        self.assertEqual(result["recordedBlock"], SAMPLE["block"])
+        self.assertEqual(result["parentLinksChecked"], 759)
+        self.assertEqual(result["matchingRecordedDigests"], 7)
+        self.assertFalse(
+            result["nodeStarted"]
+            or result["transactionsReplayed"]
+            or result["liveReferenceQueried"]
+        )
+        self.assertRaises(ValueError, receipt.validate, result)
+        text = c.SOURCE.read_text()
+        lines = text.splitlines(keepends=True)
+        bad_parent = text.replace(lines[5].split(",")[1], "0x" + "1" * 64, 1)
+        wrong_root = text.replace(lines[42].split(",")[3].strip(), "0x" + "1" * 64)
+        for changed in [
+            bad_parent,
+            wrong_root,
+            "".join(lines[:-1]),
+            text + lines[-1],
+            text.replace("88,0x", "22,0x", 1),
+        ]:
+            self.assertRaises(ValueError, c.verify_rows, changed.encode())
+        badfile = self.home / "copy.csv"
+        badfile.write_text(wrong_root)
+        self.assertRaises(ValueError, c.verify_file, badfile)
+
+    def test_blocked_docker_download(self):
+        s = self.node
+
+        class Response(io.BytesIO):
+            status = 200
+
+        refused = s.urllib.error.URLError(
+            OSError("Tunnel connection failed: 403 Forbidden. Hidden message")
+        )
+        forbidden = s.urllib.error.HTTPError(s.TOKEN, 403, "Hidden message", {}, None)
+        for queue, domain in [
+            ([refused], "auth.docker.io"),
+            ([forbidden], "auth.docker.io"),
+            ([Response(b'{"token":"do_not_log"}'), refused], "registry-1.docker.io"),
+        ]:
+            with patch.object(s.urllib.request, "build_opener") as op:
+                op.return_value.open.side_effect = queue
+                with self.assertRaises(s.LocalError) as got:
+                    s.fetch()
+                msg = str(got.exception)
+                self.assertIn(domain, msg)
+                self.assertIn("HTTP 403", msg)
+                self.assertIn("Nitro did not start.", msg)
+                self.assertNotIn("do_not_log", msg)
+                self.assertNotIn("Hidden message", msg)
+                self.assertEqual(op.return_value.open.call_count, len(queue))
+
+    def test_delivery_hostname_no_query(self):
+        s = self.node
+        h = s.TLSRedirect()
+        req = s.urllib.request.Request(s.BLOB)
+        req.add_unredirected_header("Authorization", "hidden")
+        out = h.redirect_request(
+            req, None, 307, "redirect", {}, "https://delivery.example/obj?sensitive=hidden"
+        )
+        self.assertEqual(h.next_host, "delivery.example")
+        self.assertFalse(out.has_header("Authorization"))
+        self.assertRaises(
+            s.LocalError,
+            h.redirect_request,
+            req,
+            None,
+            307,
+            "redirect",
+            {},
+            "http://delivery.example/raw",
+        )
+
+    def test_denied_chain_request(self):
+        s = self.node
+        for url, m, p in [
+            (s.PARENT, "eth_chainId", []),
+            (s.REFERENCE, "eth_chainId", []),
+            (s.MIRROR, "das", "0" * 64),
+        ]:
+            for blocked in (
+                s.urllib.error.URLError(OSError("Tunnel connection failed: 403 Forbidden")),
+                s.urllib.error.HTTPError(url, 403, "Hidden message", {}, None),
+            ):
+                n = s.Network()
+                with patch.object(n, "open", side_effect=blocked) as op:
+                    for _ in range(2):
+                        self.assertRaises(s.LocalError, n.request, url, m, p)
+                    self.assertEqual(op.call_count, 1)
+                    self.assertIn(s.urlsplit(url).hostname, n.blocked)
+                    self.assertIn("403", n.blocked)
+
+    def test_incomplete_download_never_starts_nitro(self):
+        s = self.node
+        args = SimpleNamespace(action="sync", to=759, minutes=20)
+        s.initialize()
+        with (
+            patch.object(s, "cycle") as invoke,
+            patch.object(s, "file_log"),
+            patch.object(s.signal, "signal"),
+            patch.object(s.urllib.request, "build_opener") as op,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            op.return_value.open.side_effect = s.urllib.error.URLError(
+                OSError("Tunnel connection failed: 403 Forbidden")
+            )
+            self.assertRaisesRegex(s.LocalError, "auth.docker.io", s.supervise, args)
+            invoke.assert_not_called()
+            self.assertFalse(s.SOCK.exists())
+            self.assertFalse(s.BIN.exists())
+            self.assertFalse(any(s.DATA.iterdir()))
+
 
 if __name__ == "__main__":
     unittest.main()

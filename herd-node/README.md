@@ -18,6 +18,10 @@ sha256sum -c SHA256SUMS
 
 Review the files first. Stop if a checksum fails. The manifest checks file integrity within this checkout. For repeatable runs, record `git rev-parse HEAD` and use that revision again. Choose the section for your platform.
 
+## Checking a record when downloads are restricted
+
+If you only have Python and a copy of this folder, run `python3 -I -B check_record.py`. This checks recorded block links and seven cumulative digests from the lab. It uses no network, starts no node and replays no transactions. It returns `offline-record-check`, which is deliberately separate from a live runner’s historical receipt.
+
 ## Linux
 
 ### Try one historical block
@@ -28,7 +32,7 @@ python3 -I -B test_node.py &&
 python3 -I -B sickb.py sync --to 759 --minutes 20
 ```
 
-The first two commands stay local. The third downloads a SHA-256-pinned 104 MB layer from Docker Hub on the first run, starts Nitro, checks height 759 against the public SickB RPC, saves to `~/.sickb-herd/data` and exits. No Docker daemon is required. A match prints one JSON receipt. If the time budget runs out, repeat the last command to resume. The network or shutdown may take extra time. This target only checks history through the specified height.
+The first two commands stay local. Preflight lists the [required hosts](OPERATOR.md#network-permissions-for-the-real-run) without testing network access. The third downloads a SHA-256-pinned 104 MB layer from Docker Hub on the first run, starts Nitro, checks height 759 against the public SickB RPC, saves to `~/.sickb-herd/data` and exits. No Docker daemon is required. A match prints one JSON receipt. If the time budget runs out, repeat the last command to resume. The network or shutdown may take extra time. This target only checks history through the specified height.
 
 ### Catch up or stay online
 

@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-RELEASE = "1.0.0"
+RELEASE = "1.0.1"
 HOME = Path.home()
 ROOT = HOME / ".sickb-herd"
 DATA = ROOT / "data"
@@ -191,6 +191,22 @@ HEX32 = re.compile(r"0x[a-f0-9]{64}", re.I)
 ADDRESS = re.compile(r"0x[a-f0-9]{40}", re.I)
 
 
+def http_status(error):
+    # urllib can report a proxy CONNECT refusal as URLError(OSError(...)).
+    # Keep the numeric code only. Never echo URLs, tokens or proxy messages.
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code
+    reason = getattr(error, "reason", error)
+    found = re.search(
+        r"(?i)(?:tunnel connection failed:\s*|HTTP(?: error)?[\s:/]+)([1-5][0-9]{2})\b", str(reason)
+    )
+    return int(found.group(1)) if found else None
+
+
+def denied(host, code):
+    return f"Access to {host} was denied (HTTP {code}). Use a network approved for this host. No receipt."
+
+
 class Network:
     """Fixed HTTPS upstreams. Pace reads and back off per endpoint on errors."""
 
@@ -209,6 +225,7 @@ class Network:
         self.memo = collections.OrderedDict()
         self.weight = 0
         self.guard = threading.RLock()
+        self.blocked = None
 
     def problem(self, text):
         now = time.time()
@@ -221,7 +238,15 @@ class Network:
                     self.ratelog.clear()
                 self.ratelog[text] = now
 
+    def check_access(self, source, error):
+        code = http_status(error)
+        if code in (401, 403, 407):
+            self.blocked = denied(urlsplit(source).hostname, code)
+            raise LocalError(self.blocked) from None
+
     def request(self, source, method, p):
+        if self.blocked:
+            raise LocalError(self.blocked)
         if source == MIRROR:
             check(method == "das" and re.fullmatch("[a-f0-9]{64}", p), "Invalid DAS hash")
             url = source + p
@@ -259,6 +284,7 @@ class Network:
                 check(len(data) <= limit, label + " response too large")
                 ans = json.loads(data)
             except urllib.error.HTTPError as exc:
+                self.check_access(source, exc)
                 if exc.code in (429, 503):
                     delay = exc.headers.get("Retry-After", "")
                     delay = (
@@ -266,7 +292,8 @@ class Network:
                     )
                     self.retry[source] = time.monotonic() + delay
                 raise RemoteError(label + " HTTP " + str(exc.code)) from None
-            except (ValueError, OSError, EOFError, http.client.HTTPException):
+            except (ValueError, OSError, EOFError, http.client.HTTPException) as exc:
+                self.check_access(source, exc)
                 self.retry[source] = time.monotonic() + 4
                 raise RemoteError(label + " unavailable over HTTPS") from None
         check(isinstance(ans, dict), label + " invalid reply")
@@ -510,6 +537,8 @@ TOKEN = (
 
 
 class TLSRedirect(urllib.request.HTTPRedirectHandler):
+    next_host = None
+
     def redirect_request(self, request, fp, code, msg, headers, newurl):
         parts = urlsplit(newurl)
         require(
@@ -520,6 +549,11 @@ class TLSRedirect(urllib.request.HTTPRedirectHandler):
             and parts.port in (None, 443),
             "Unexpected redirect.",
         )
+        self.next_host = (
+            parts.hostname
+            if re.fullmatch(r"[a-zA-Z0-9.-]{1,253}", parts.hostname)
+            else "Docker delivery host"
+        )
         redirected = super().redirect_request(request, fp, code, msg, headers, newurl)
         if redirected:
             redirected.remove_header("Authorization")
@@ -527,14 +561,28 @@ class TLSRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def fetch():
-    client = urllib.request.build_opener(TLSRedirect())
-    with client.open(TOKEN, timeout=25) as reply:
-        require(reply.status == 200, "Missing anonymous Docker Hub token.")
-        token = json.loads(reply.read(16384))["token"]
-    require(re.fullmatch("[a-zA-Z0-9._=-]+", token), "Unexpected token.")
-    request = urllib.request.Request(BLOB)
-    request.add_unredirected_header("Authorization", "Bearer " + token)
-    return client.open(request, timeout=90)
+    redirects = TLSRedirect()
+    client = urllib.request.build_opener(redirects)
+    host = "auth.docker.io"
+    try:
+        with client.open(TOKEN, timeout=25) as reply:
+            require(reply.status == 200, "Missing anonymous Docker Hub token.")
+            token = json.loads(reply.read(16384))["token"]
+        require(re.fullmatch("[a-zA-Z0-9._=-]+", token), "Unexpected token.")
+        request = urllib.request.Request(BLOB)
+        request.add_unredirected_header("Authorization", "Bearer " + token)
+        host = "registry-1.docker.io"
+        redirects.next_host = None
+        return client.open(request, timeout=90)
+    except (OSError, http.client.HTTPException) as exc:
+        name = redirects.next_host or host
+        code = http_status(exc)
+        if code in (401, 403, 407):
+            reason = denied(name, code)
+        else:
+            detail = f"HTTP {code}" if code else "HTTPS connection failed"
+            reason = f"{name} ({detail}). Check approved network access. No receipt."
+        raise LocalError("Nitro download failed. " + reason + " Nitro did not start.") from None
 
 
 def copy_checked(src, dst, size, digest):
@@ -650,13 +698,21 @@ def preflight():
     print(
         compact(
             dict(
-                ready=True,
+                localPrerequisitesMet=True,
                 platform="linux/amd64",
                 chainId=5016,
                 parentId=42161,
                 freeMiB=free // 1024**2,
                 binaryVerified=installed,
                 networkTested=False,
+                downloadHosts=[]
+                if installed
+                else [
+                    "auth.docker.io",
+                    "registry-1.docker.io",
+                    "Docker HTTPS delivery host (varies)",
+                ],
+                syncHosts=[urlsplit(u).hostname for u in (PARENT, MIRROR, REFERENCE)],
                 version=VERSION,
                 binarySHA256=NITRO,
             )
@@ -1127,6 +1183,8 @@ def cycle(net, progress, nlog, observe):
                         "Low disk space. Free at least 2 GiB, then use python3 -I -B sickb.py run.",
                     )
                     next_disk = now + 15
+                if net.blocked:
+                    raise LocalError(net.blocked)
                 progress.tick()
                 observe(progress)
                 if now > next_heartbeat:
@@ -1259,6 +1317,8 @@ class Session:
                 flush=True,
             )
             return
+        if progress.net.blocked:
+            raise LocalError(progress.net.blocked)
         if self.answer:
             STOP.set()
 
@@ -1295,6 +1355,8 @@ def supervise(args):
                 if stopping():
                     break
                 uptime = cycle(net, progress, nlog, session.observe)
+                if net.blocked:
+                    raise LocalError(net.blocked)
             if stopping():
                 break
             failures = 0 if uptime >= 600 else min(6, failures + 1)

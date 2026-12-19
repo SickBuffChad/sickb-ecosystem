@@ -25,3 +25,13 @@ Run the Linux quick check in [README.md](README.md) or read the matching height 
 If you share a reproduction, include your release revision, platform class, observed height, both fingerprints and whether the process resumed saved state. Share no personal identifiers, hostnames, screenshots of private tabs or credentials. A historical match and a match at the current reported safe block answer different questions.
 
 For the publication delay and historical recovery, see the [project evidence](../evidence/batch-publication-2026-12-16.md). The [offline tests](test_node.py) check chain identity, restricted methods, private storage, runtime integrity, duplicate-instance handling, stop paths, mismatches and malformed receipts. They cannot establish live endpoint availability.
+
+### A sandbox that returned HTTP 403
+
+On the first published revision, one external Ubuntu 24.04 workspace reported passing the seven file checksums and all 14 local tests. Its outbound proxy denied the Docker Hub token request at `auth.docker.io`. No Nitro process started and no independent node observation resulted. The Linux 1.0.1 controller identifies that failure by stage, host and status without copying the proxy’s response or a token.
+
+To reproduce the separate **offline** check, inspect [check_record.py](check_record.py) and [record-759.csv](record-759.csv) and run `python3 -I -B check_record.py`. Python reads only local files and needs no third-party package.
+
+The CSV contains the ordered heights, parent hashes, block hashes and state roots queried from the ARM64 lab at 0 through 759. The program checks the file digest, row order, zero parent at genesis and every subsequent parent link. At each height it appends the raw 32-byte block hash and then the raw 32-byte state root to a running SHA-256 digest. It compares that digest at heights 0, 10, 88, 89, 200, 207 and 759 with the recorded prefixes from the network-isolated x86-64 replay. The final digest is `2605e26dece317860ea725cf610165bb951c2d4c7ff6b3fec3670aeaa80a72e3`.
+
+The exercise checks the consistency of supplied fields. It does not recalculate full Ethereum-style block headers, execute transactions, prove who collected the data or prove finality. Both lab environments had the same operator. The two recorded runs used the same upstream client release. A new node receipt requires a genuine local run on an authorized host.
