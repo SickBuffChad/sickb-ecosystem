@@ -8,6 +8,7 @@ For technical documentation and verifiable records, see the [repository overview
 
 | Date | Entry | Subject |
 | --- | --- | --- |
+| 2026-12-20 | [Building in the Name Of](2026-12-20-building-in-the-name-of.md) | The garage band, block 10 and why SickB needs to keep running without me |
 | 2026-12-13 | [History Becomes Music](2026-12-13-history-becomes-music.md) | Herd Radio, creative blockchain participation and Arbitrum mentorship |
 | 2026-12-09 | [The Node Came Back](2026-12-09-the-node-came-back.md) | Interrupted Windows update, package fallback and saved-state recovery |
 | 2026-12-07 | [Even When Nobody Is Watching](2026-12-07-even-when-nobody-is-watching.md) | Historical Windows node demonstration and participation; installation invitation withdrawn December 8 |
